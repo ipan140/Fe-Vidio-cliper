@@ -37,7 +37,30 @@ const onLanding = routeKey === 'home';
 
     <div class="ml-auto flex items-center gap-2 sm:ml-0">
       <ThemeToggle {locale} />
+      <a
+        href="/login"
+        data-auth-link
+        data-signed-in-label={copy.auth.dashboard}
+        data-signed-out-label={copy.auth.signIn}
+        class="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >{copy.auth.signIn}</a
+      >
       <LocaleSwitch {locale} {routeKey} />
     </div>
   </div>
 </header>
+
+<script is:inline>
+  // Swap the header CTA for a dashboard shortcut when a session already exists,
+  // so returning users don't land on /login only to be redirected.
+  try {
+    const link = document.querySelector('[data-auth-link]');
+    const session = JSON.parse(localStorage.getItem('clipper-session-v1') || 'null');
+    if (link && session && session.token && session.workspaceId) {
+      link.setAttribute('href', '/dashboard');
+      link.textContent = link.dataset.signedInLabel || 'Dashboard';
+    }
+  } catch {
+    /* malformed session: keep the sign-in CTA */
+  }
+</script>

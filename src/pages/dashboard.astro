@@ -1,13 +1,12 @@
 ---
 /**
- * /dashboard — composition only.
+ * /dashboard — page content only.
  *
- * All markup lives in components under components/dashboard; the behaviour is
- * in lib/dashboard-app.ts, which binds to the ids rendered here.
+ * The sidebar and navbar belong to DashboardLayout; overlays (drawer, modals,
+ * toasts) are passed through the named slot so they stay inside the `.app`
+ * style scope.
  */
 import DashboardLayout from '../layouts/DashboardLayout.astro';
-import SidebarNav from '../components/dashboard/SidebarNav.astro';
-import TopBar from '../components/dashboard/TopBar.astro';
 import StatusBanner from '../components/dashboard/StatusBanner.astro';
 import PageHead from '../components/dashboard/PageHead.astro';
 import StatGrid from '../components/dashboard/StatGrid.astro';
@@ -24,49 +23,39 @@ import ToastHost from '../components/dashboard/ToastHost.astro';
 ---
 
 <DashboardLayout title="Dashboard · Clipper Studio">
-  <div class="app" id="app">
-    <div class="shell">
-      <SidebarNav />
+  <StatusBanner />
+  <PageHead />
 
-      <div class="main">
-        <TopBar />
-
-        <div class="page">
-          <StatusBanner />
-          <PageHead />
-
-          <section id="view-dashboard">
-            <StatGrid />
-            <div style="margin-top: 18px">
-              <SourceTable />
-            </div>
-          </section>
-
-          <section id="view-groups" class="hidden">
-            <GroupTable />
-          </section>
-
-          <section id="view-clips" class="hidden">
-            <ClipGrid />
-          </section>
-
-          <section id="view-reviews" class="hidden">
-            <ReviewGrid />
-          </section>
-
-          <section id="view-settings" class="hidden">
-            <SettingsView />
-          </section>
-        </div>
-      </div>
+  <section id="view-dashboard">
+    <StatGrid />
+    <div style="margin-top: 18px">
+      <SourceTable />
     </div>
+  </section>
 
+  <section id="view-groups" class="hidden">
+    <GroupTable />
+  </section>
+
+  <section id="view-clips" class="hidden">
+    <ClipGrid />
+  </section>
+
+  <section id="view-reviews" class="hidden">
+    <ReviewGrid />
+  </section>
+
+  <section id="view-settings" class="hidden">
+    <SettingsView />
+  </section>
+
+  <Fragment slot="overlays">
     <DetailDrawer />
     <AddVideoModal />
     <BatchIngestModal />
     <ClipEditorModal />
     <ToastHost />
-  </div>
+  </Fragment>
 </DashboardLayout>
 
 <script>

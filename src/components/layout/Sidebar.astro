@@ -1,0 +1,80 @@
+---
+/**
+ * Left navigation rail — its own file so the shell is composed from parts.
+ *
+ * Counts live in spans with stable ids so the client controller can update them
+ * without rebuilding the menu.
+ */
+import Icon from '../ui/Icon.astro';
+
+interface NavItem {
+  view: string;
+  label: string;
+  icon: string;
+  badgeId?: string;
+}
+
+const workspaceItems: NavItem[] = [
+  { view: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { view: 'videos', label: 'Video', icon: 'video', badgeId: 'nav-source-count' },
+  { view: 'groups', label: 'Grup', icon: 'folder', badgeId: 'nav-group-count' },
+  { view: 'clips', label: 'Klip', icon: 'list', badgeId: 'nav-clip-count' },
+  { view: 'reviews', label: 'Review', icon: 'checkSquare', badgeId: 'nav-review-count' },
+];
+
+const systemItems: NavItem[] = [{ view: 'settings', label: 'Pengaturan', icon: 'settings' }];
+const active = 'dashboard';
+---
+
+<aside class="sidebar" aria-label="Navigasi utama">
+  <div class="brand">
+    <span class="brand-mark">CL</span>
+    <div>
+      <div class="brand-name">Clipper Studio</div>
+      <div class="brand-sub">Video Repurposing</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-label">Ruang kerja</div>
+    {
+      workspaceItems.map((item) => (
+        <button
+          class="nav-item"
+          data-view={item.view}
+          aria-current={item.view === active ? 'page' : undefined}
+        >
+          <Icon name={item.icon} size={17} />
+          {item.label}
+          {item.badgeId && (
+            <span class="nav-badge" id={item.badgeId}>
+              0
+            </span>
+          )}
+        </button>
+      ))
+    }
+
+    <div class="nav-label">Sistem</div>
+
+    {
+      systemItems.map((item) => (
+        <button class="nav-item" data-view={item.view}>
+          <Icon name={item.icon} size={17} />
+          {item.label}
+        </button>
+      ))
+    }
+
+    <button class="nav-item" data-action="logout">
+      <Icon name="logout" size={17} />
+      Keluar
+    </button>
+  </nav>
+
+  <div class="side-foot">
+    Backend<br />
+    <code id="side-api">…</code>
+    <div style="margin-top: 8px" id="side-ws">WebSocket: –</div>
+  </div>
+</aside>

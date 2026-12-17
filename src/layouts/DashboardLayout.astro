@@ -1,12 +1,20 @@
 ---
 /**
- * Shell for authenticated app pages: fonts, dashboard stylesheet, theme
- * bootstrap and the shared `<body>` wrapper. Page-specific chrome (sidebar,
- * top bar) is composed by the page so marketing pages stay untouched.
+ * Authenticated app shell.
+ *
+ * Owns the chrome — sidebar, top navbar and the `.app` style scope — so pages
+ * only describe their own content:
+ *
+ *   <DashboardLayout title="…">
+ *     …page content…
+ *     <Fragment slot="overlays">…drawer / modals / toasts…</Fragment>
+ *   </DashboardLayout>
  */
 import '../styles/dashboard.css';
 import '../styles/dashboard-parts.css';
 import '@fontsource-variable/inter';
+import Sidebar from '../components/layout/Sidebar.astro';
+import Navbar from '../components/layout/Navbar.astro';
 
 interface Props {
   title: string;
@@ -33,6 +41,20 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
     </script>
   </head>
   <body>
-    <slot />
+    <div class="app" id="app">
+      <div class="shell">
+        <Sidebar />
+
+        <div class="main">
+          <Navbar />
+
+          <div class="page">
+            <slot />
+          </div>
+        </div>
+      </div>
+
+      <slot name="overlays" />
+    </div>
   </body>
 </html>

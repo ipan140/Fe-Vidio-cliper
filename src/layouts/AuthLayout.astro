@@ -3,6 +3,7 @@
  * Public shell for auth screens: no sidebar, no marketing header.
  */
 import '../styles/dashboard.css';
+import '../styles/dashboard-parts.css';
 import '@fontsource-variable/inter';
 
 interface Props {
@@ -20,6 +21,12 @@ const { title } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
     <meta name="robots" content="noindex" />
+    <script is:inline>
+      // Keep the auth screen on the same theme preference as the landing page.
+      const stored = localStorage.getItem('despega-theme');
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = stored ?? (prefersDark ? 'dark' : 'light');
+    </script>
   </head>
   <body>
     <slot />

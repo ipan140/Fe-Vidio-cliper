@@ -49,6 +49,10 @@ export const COPY_EN = {
     pricing: 'Pricing',
     faq: 'FAQ',
   } satisfies Record<NavKey, string>,
+  auth: {
+    signIn: 'Sign in',
+    dashboard: 'Dashboard',
+  },
   hero: {
     eyebrow: 'For teams shipping to two markets',
     title: 'Launch in English and Spanish on day one.',

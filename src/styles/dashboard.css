@@ -28,14 +28,25 @@
   font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
 }
 
-.app[data-theme='dark'] {
-  --ink: #e2e8f0;
-  --muted: #94a3b8;
-  --line: #1e293b;
-  --panel: #0f172a;
-  --canvas: #060b16;
-  --side: #030712;
-  --side-ink: #94a3b8;
+/* Dark mode mirrors the landing page palette from styles/theme.css (warm paper,
+   not slate). The attribute is set on <html> by DashboardLayout, so every
+   override hangs off [data-theme='dark']. */
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-theme='dark'] .app {
+  --ink: #f5f1ea;
+  --muted: #c4bdb2;
+  --line: #332c24;
+  --panel: #1f1b16;
+  --canvas: #12100c;
+  --brand: #fb923c;
+  --brand-strong: #fdba74;
+  --brand-soft: rgba(251, 146, 60, 0.16);
+  --side: #16130f;
+  --side-ink: #c4bdb2;
+  --side-active: #fb923c;
 }
 
 .app *,
@@ -1146,19 +1157,20 @@ table.grid tbody tr:hover td {
 .field label {
   font-size: 11.5px;
   font-weight: 600;
-  color: #334155;
+  color: var(--ink);
+  opacity: 0.85;
 }
 
 .field input,
 .field select,
 .field textarea {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line);
   border-radius: 9px;
   padding: 9px 11px;
   font-size: 13px;
   font-family: inherit;
   color: var(--ink);
-  background: #fff;
+  background: var(--panel);
   outline: none;
   width: 100%;
 }
@@ -1210,6 +1222,15 @@ table.grid tbody tr:hover td {
 /* --- login --------------------------------------------------------------- */
 
 .login-wrap {
+  /* Auth pages sit outside `.app`, so they declare the same token set here;
+     the dark block below overrides it and every control follows along. */
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --panel: #ffffff;
+  --canvas: #f1f5f9;
+  --brand: #f97316;
+
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -1280,7 +1301,7 @@ table.grid tbody tr:hover td {
 }
 
 .login-panel {
-  background: var(--panel, #fff);
+  background: var(--panel);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1299,13 +1320,13 @@ table.grid tbody tr:hover td {
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .login-card .lead {
   margin: -8px 0 4px;
   font-size: 12.5px;
-  color: #64748b;
+  color: var(--muted);
   line-height: 1.6;
 }
 
@@ -1319,6 +1340,12 @@ table.grid tbody tr:hover td {
   line-height: 1.5;
 }
 
+[data-theme='dark'] .form-error {
+  border-color: #5b2a22;
+  background: #2a1512;
+  color: #fca5a5;
+}
+
 .login-card .btn {
   justify-content: center;
   padding: 11px 14px;
@@ -1327,14 +1354,14 @@ table.grid tbody tr:hover td {
 
 .login-alt {
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted);
   text-align: center;
 }
 
 .login-alt button {
   border: 0;
   background: none;
-  color: #ea580c;
+  color: var(--brand);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -1344,13 +1371,13 @@ table.grid tbody tr:hover td {
 
 .api-hint {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--muted);
   text-align: center;
   line-height: 1.5;
 }
 
 .api-hint code {
-  color: #475569;
+  color: var(--ink);
 }
 
 /* --- responsive ---------------------------------------------------------- */

@@ -140,6 +140,9 @@ export interface Health {
   workers_enabled: boolean;
   cache_enabled: boolean;
   storage_root?: string;
+  /** "rabbitmq" when the broker is reachable, "database" for the local fallback queue. */
+  queue_mode?: string;
+  pending_jobs?: number;
   ffmpeg_available?: boolean;
   ytdlp_available?: boolean;
   ffmpeg_bin?: string;

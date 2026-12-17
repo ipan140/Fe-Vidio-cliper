@@ -1,0 +1,32 @@
+---
+/**
+ * Top navigation bar — its own file, independent of the page body.
+ *
+ * Holds the nav toggle, theme switch, notification bell and the signed-in user
+ * chip (filled by the client controller via GET /auth/me).
+ */
+import Icon from '../ui/Icon.astro';
+import NotificationPopover from '../dashboard/NotificationPopover.astro';
+---
+
+<header class="topbar">
+  <button class="icon-btn" data-action="toggle-nav" aria-label="Buka menu">
+    <Icon name="menu" />
+  </button>
+
+  <div class="topbar-spacer"></div>
+
+  <button class="icon-btn" data-action="toggle-theme" aria-label="Ganti tema">
+    <Icon name="moon" />
+  </button>
+
+  <NotificationPopover />
+
+  <div class="topbar-user">
+    <div class="avatar" id="user-avatar">–</div>
+    <div class="who">
+      <div class="hello">Hai,</div>
+      <div class="name" id="user-name">MEMUAT…</div>
+    </div>
+  </div>
+</header>

@@ -198,41 +198,190 @@
   flex-wrap: wrap;
 }
 
-/* --- dark mode corrections ---------------------------------------------- */
+/* --- dark mode, aligned with styles/theme.css (warm paper palette) ------- */
 
-.app[data-theme='dark'] .settings-item.is-active,
-.app[data-theme='dark'] .notif-item[data-unread='true'] {
-  background: #1f2937;
+[data-theme='dark'] .app input,
+[data-theme='dark'] .app select,
+[data-theme='dark'] .app textarea {
+  color-scheme: dark;
 }
 
-.app[data-theme='dark'] table.grid thead th,
-.app[data-theme='dark'] table.grid thead tr.filters th,
-.app[data-theme='dark'] .filter-box input,
-.app[data-theme='dark'] .filter-box select,
-.app[data-theme='dark'] .field input,
-.app[data-theme='dark'] .field select,
-.app[data-theme='dark'] .field textarea {
-  background: #0b1220;
-  color: #e2e8f0;
-  border-color: #1e293b;
+[data-theme='dark'] .app .brand {
+  background: var(--panel);
+  color: var(--ink);
 }
 
-.app[data-theme='dark'] .field label,
-.app[data-theme='dark'] .check {
-  color: #cbd5e1;
+[data-theme='dark'] .app .brand-sub {
+  color: var(--muted);
 }
 
-.app[data-theme='dark'] table.grid tbody td {
-  color: #e2e8f0;
-  border-bottom-color: #1e293b;
+/* Stat tiles carry inline tint variables for light mode; dark mode drops the
+   pastel wash and keeps the accent on the icon only. */
+[data-theme='dark'] .app .stat {
+  background: var(--panel);
+  border-color: var(--line);
 }
 
-.app[data-theme='dark'] table.grid tbody tr:hover td {
-  background: #111c2e;
+[data-theme='dark'] .app .stat-label {
+  color: var(--muted);
+}
+
+[data-theme='dark'] .app .stat-value {
+  color: var(--ink);
+}
+
+[data-theme='dark'] .app .stat-icon {
+  background: rgba(245, 241, 234, 0.08);
+}
+
+[data-theme='dark'] .app .stat-foot {
+  color: var(--muted);
+  border-top-color: rgba(245, 241, 234, 0.1);
+}
+
+[data-theme='dark'] .app .settings-item.is-active,
+[data-theme='dark'] .app .notif-item[data-unread='true'] {
+  background: #2a1f16;
+}
+
+[data-theme='dark'] .app .settings-item {
+  background: var(--panel);
+}
+
+[data-theme='dark'] .app table.grid thead th,
+[data-theme='dark'] .app table.grid thead tr.filters th,
+[data-theme='dark'] .app .filter-box input,
+[data-theme='dark'] .app .filter-box select,
+[data-theme='dark'] .app .field input,
+[data-theme='dark'] .app .field select,
+[data-theme='dark'] .app .field textarea,
+[data-theme='dark'] .app .select-sm {
+  background: #17130f;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .app table.grid thead th {
+  color: var(--muted);
+}
+
+[data-theme='dark'] .app .field label,
+[data-theme='dark'] .app .check {
+  color: var(--muted);
+}
+
+[data-theme='dark'] .app table.grid tbody td {
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+
+[data-theme='dark'] .app table.grid tbody tr:hover td {
+  background: #241e18;
+}
+
+[data-theme='dark'] .app .empty svg {
+  color: #6b6259;
+}
+
+[data-theme='dark'] .app .date-pill,
+[data-theme='dark'] .app .btn,
+[data-theme='dark'] .app .panel,
+[data-theme='dark'] .app .notif-pop {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .app .btn[data-variant='primary'] {
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  border-color: transparent;
+  color: #1a140e;
+}
+
+[data-theme='dark'] .app .btn[data-variant='ghost'] {
+  background: transparent;
+  color: var(--muted);
+}
+
+[data-theme='dark'] .app .btn[data-variant='danger'] {
+  background: #2a1512;
+  border-color: #5b2a22;
+  color: #fca5a5;
+}
+
+[data-theme='dark'] .app .notif-item:hover,
+[data-theme='dark'] .app .notif-head {
+  background: #241e18;
 }
 
 @media (max-width: 900px) {
   .settings-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* --- login / register screen follows the same theme ---------------------- */
+
+[data-theme='dark'] .login-wrap {
+  --ink: #f5f1ea;
+  --muted: #c4bdb2;
+  --line: #332c24;
+  --panel: #1f1b16;
+  --canvas: #12100c;
+  --brand: #fb923c;
+  background: #16130f;
+}
+
+[data-theme='dark'] .login-art {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(251, 146, 60, 0.3), transparent 45%),
+    radial-gradient(circle at 78% 82%, rgba(193, 65, 12, 0.28), transparent 48%),
+    #16130f;
+  color: #f5f1ea;
+}
+
+[data-theme='dark'] .login-art .brand {
+  background: transparent;
+  color: #f5f1ea;
+}
+
+[data-theme='dark'] .login-art .brand-sub,
+[data-theme='dark'] .login-art p {
+  color: #c4bdb2;
+}
+
+[data-theme='dark'] .login-features {
+  color: #c4bdb2;
+}
+
+[data-theme='dark'] .login-panel {
+  background: var(--panel);
+}
+
+[data-theme='dark'] .login-card h2 {
+  color: var(--ink);
+}
+
+[data-theme='dark'] .login-card .lead,
+[data-theme='dark'] .login-alt,
+[data-theme='dark'] .api-hint {
+  color: var(--muted);
+}
+
+[data-theme='dark'] .api-hint code {
+  color: #f5f1ea;
+}
+
+[data-theme='dark'] .login-panel input {
+  background: #17130f;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .login-panel input::placeholder {
+  color: #92897e;
+}
+
+[data-theme='dark'] .login-panel .field input:focus {
+  border-color: #fb923c;
 }

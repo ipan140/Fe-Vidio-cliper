@@ -1,30 +1,11 @@
 ---
 /**
- * Application top bar: nav toggle, theme switch, notifications, signed-in user.
- * The user chip is filled by the client controller (GET /auth/me).
+ * @deprecated Shell chrome moved to components/layout/Navbar.astro.
+ *
+ * This shim exists because the workspace ACL blocks file deletion; the real
+ * component is rendered through <DashboardLayout>. Safe to delete manually.
  */
-import Icon from '../ui/Icon.astro';
-import NotificationPopover from './NotificationPopover.astro';
+import Navbar from '../layout/Navbar.astro';
 ---
 
-<header class="topbar">
-  <button class="icon-btn" data-action="toggle-nav" aria-label="Buka menu">
-    <Icon name="menu" />
-  </button>
-
-  <div class="topbar-spacer"></div>
-
-  <button class="icon-btn" data-action="toggle-theme" aria-label="Ganti tema">
-    <Icon name="moon" />
-  </button>
-
-  <NotificationPopover />
-
-  <div class="topbar-user">
-    <div class="avatar" id="user-avatar">–</div>
-    <div class="who">
-      <div class="hello">Hai,</div>
-      <div class="name" id="user-name">MEMUAT…</div>
-    </div>
-  </div>
-</header>
+<Navbar />

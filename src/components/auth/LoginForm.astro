@@ -4,9 +4,14 @@
  * in localStorage and hands off to /dashboard.
  */
 import Field from '../ui/Field.astro';
+import Icon from '../ui/Icon.astro';
 ---
 
 <div class="login-card">
+  <button class="icon-btn auth-theme" id="auth-theme-toggle" aria-label="Ganti tema" aria-pressed="false">
+    <Icon name="moon" />
+  </button>
+
   <div>
     <h2 id="auth-title">Masuk ke dasbor</h2>
     <p class="lead" id="auth-lead">Gunakan akun workspace kamu untuk mengelola pustaka video.</p>
@@ -55,6 +60,16 @@ import Field from '../ui/Field.astro';
 </div>
 
 <style>
+  .login-card {
+    position: relative;
+  }
+
+  .auth-theme {
+    position: absolute;
+    top: -44px;
+    right: 0;
+  }
+
   .mb {
     margin-bottom: 14px;
   }
@@ -86,6 +101,23 @@ import Field from '../ui/Field.astro';
 
   let mode: Mode = 'login';
   apiLabel.textContent = API_BASE;
+
+  // Theme switch lives here too, so /login follows the landing page without a
+  // detour: same storage key, same attribute on <html>.
+  const themeToggle = document.getElementById('auth-theme-toggle') as HTMLButtonElement | null;
+  const syncThemeButton = () => {
+    if (!themeToggle) return;
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+    themeToggle.title = isDark ? 'Mode terang' : 'Mode gelap';
+  };
+  themeToggle?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('despega-theme', next);
+    syncThemeButton();
+  });
+  syncThemeButton();
 
   if (getSession()?.token && getSession()?.workspaceId) {
     location.replace('/dashboard');

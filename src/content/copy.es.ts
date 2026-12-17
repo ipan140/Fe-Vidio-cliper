@@ -11,6 +11,10 @@ export const COPY_ES = {
     cta: 'Bravely Templates',
   },
   nav: { features: 'Funciones', pricing: 'Precios', faq: 'Preguntas' },
+  auth: {
+    signIn: 'Iniciar sesión',
+    dashboard: 'Panel',
+  },
   hero: {
     eyebrow: 'Para equipos que lanzan en dos mercados',
     title: 'Lanza en español e inglés desde el primer día.',

@@ -331,28 +331,29 @@ function renderBanner() {
   }
 
   const blockers: string[] = [];
-  if (!state.health.workers_enabled) blockers.push('broker antrean (RabbitMQ) belum tersambung');
   if (state.health.ffmpeg_available === false) blockers.push('ffmpeg tidak ditemukan di PATH');
   if (state.health.ytdlp_available === false) blockers.push('yt-dlp tidak ditemukan di PATH');
+  const dbQueue = state.health.queue_mode === 'database';
 
   if (!blockers.length) {
-    host.innerHTML = '';
+    host.innerHTML = dbQueue
+      ? `<div class="banner" style="border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+          <div><strong>Mode antrean lokal.</strong> RabbitMQ tidak tersambung, jadi job diproses langsung dari database oleh proses API
+          (${esc(String(state.health.pending_jobs ?? 0))} job menunggu). Pipeline tetap berjalan.</div>
+        </div>`
+      : '';
     return;
   }
 
-  const queuedOnly = !state.health.workers_enabled;
   host.innerHTML = `
     <div class="banner">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
       <div>
         <strong>Pipeline belum bisa memproses video.</strong>
         Yang kurang: ${blockers.map((item) => `<code>${esc(item)}</code>`).join(', ')}.
-        ${
-          queuedOnly
-            ? 'Video yang ditambahkan akan tetap berstatus <strong>Antrean</strong> — belum diunduh, dicari klipnya, atau dirender.'
-            : ''
-        }
-        Data lain (grup, preset, aturan gaya, review) tetap bisa dikelola.
+        Antrean sendiri sudah aktif${dbQueue ? ' lewat database (RabbitMQ tidak diperlukan)' : ' lewat RabbitMQ'},
+        jadi job akan dicoba ulang otomatis begitu komponen di atas tersedia.
       </div>
     </div>`;
 }
@@ -537,7 +538,6 @@ function renderGroups() {
 function pipelineBlockers(): string[] {
   if (!state.health) return ['backend tidak terjangkau'];
   const blockers: string[] = [];
-  if (!state.health.workers_enabled) blockers.push('broker antrean mati');
   if (state.health.ffmpeg_available === false) blockers.push('ffmpeg belum terpasang');
   return blockers;
 }
@@ -779,6 +779,14 @@ function renderStyleRules() {
 function renderHealth() {
   $('health-service').textContent = state.health?.service ?? 'tidak terjangkau';
   $('health-workers').textContent = state.health?.workers_enabled ? 'aktif' : 'nonaktif (RabbitMQ mati)';
+  $('health-queue-mode').textContent =
+    state.health?.queue_mode === 'database'
+      ? 'database (fallback lokal)'
+      : state.health?.queue_mode === 'rabbitmq'
+        ? 'rabbitmq'
+        : '–';
+  $('health-pending').textContent =
+    state.health?.pending_jobs === undefined ? '–' : `${state.health.pending_jobs} job`;
   $('health-cache').textContent = state.health?.cache_enabled ? 'aktif' : 'nonaktif';
   $('health-ffmpeg').textContent =
     state.health?.ffmpeg_available === undefined
