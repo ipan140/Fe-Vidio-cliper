@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { copyFor } from '../../content/copy';
+import { routePath } from '../../lib/i18n';
+
+const locale = 'es';
+const copy = copyFor(locale);
+---
+
+<Base {locale} routeKey="thanks" title={copy.thanks.title} description={copy.thanks.body}>
+  <section class="mx-auto max-w-xl px-5 py-24 text-center">
+    <h1 class="font-display text-4xl tracking-tight">{copy.thanks.title}</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-soft">{copy.thanks.body}</p>
+    <a
+      href={routePath('home', locale)}
+      class="mt-8 inline-block rounded-full bg-accent px-6 py-3 font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      {copy.thanks.back}
+    </a>
+  </section>
+</Base>

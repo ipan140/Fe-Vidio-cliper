@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const copy = copyFor(Astro.props.locale);
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="rounded-full p-2 text-ink-soft transition hover:bg-accent-wash hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+  aria-label={copy.a11y.toggleTheme}
+  aria-pressed="false"
+>
+  <Icon name="sun" class="size-5 hidden dark-visible" />
+  <Icon name="moon" class="size-5 light-visible" />
+</button>
+
+<style>
+  /* Fully global: the icons are <svg> roots rendered by Icon.astro, a
+     different component, so Astro never attaches this file's scope
+     attribute to them and a partially-scoped selector would never match. */
+  :global([data-theme='light'] .dark-visible) { display: none; }
+  :global([data-theme='dark'] .light-visible) { display: none; }
+  :global([data-theme='dark'] .dark-visible) { display: block; }
+</style>
+
+<script>
+  const toggle = document.getElementById('theme-toggle')!;
+
+  // The icon swap tells sighted users which mode is active; aria-pressed is how
+  // everyone else finds out. The head script picks the initial theme from
+  // storage or the OS, so the server-rendered attribute is a placeholder that
+  // has to be synced once the DOM exists.
+  const syncPressedState = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+  };
+
+  syncPressedState();
+
+  toggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('despega-theme', next);
+    syncPressedState();
+  });
+</script>

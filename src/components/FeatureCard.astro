@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  icon: IconName;
+  title: string;
+  body: string;
+}
+
+const { icon, title, body } = Astro.props;
+---
+
+<article class="rounded-xl border border-rule bg-paper-raised p-6 shadow-[var(--shadow-card)]">
+  <span class="inline-flex rounded-lg bg-accent-wash p-2 text-accent">
+    <Icon name={icon} />
+  </span>
+  <h3 class="mt-4 font-display text-lg">{title}</h3>
+  <p class="mt-2 leading-relaxed text-ink-soft">{body}</p>
+</article>

@@ -1,0 +1,34 @@
+---
+import { copyFor } from '../content/copy';
+import { SITE } from '../config/site';
+import { routePath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = copyFor(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-rule">
+  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-ink-soft sm:flex-row sm:items-center">
+    <p>
+      <span class="font-display text-ink">{SITE.name}</span> — {copy.footer.tagline}
+    </p>
+    <nav class="flex gap-5 sm:ml-auto" aria-label={copy.a11y.legalNav}>
+      <a
+        href={routePath('privacy', locale)}
+        class="rounded-full transition hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >{copy.footer.privacy}</a
+      >
+      <a
+        href={routePath('terms', locale)}
+        class="rounded-full transition hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >{copy.footer.terms}</a
+      >
+    </nav>
+    <p class="text-ink-faint">© {year} {SITE.name}. {copy.footer.rights}</p>
+  </div>
+</footer>

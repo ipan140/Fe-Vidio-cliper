@@ -1,0 +1,29 @@
+---
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const copy = copyFor(Astro.props.locale);
+---
+
+<section class="mx-auto max-w-6xl px-5 py-10 lg:py-16">
+  <h2 class="text-center font-display text-3xl tracking-tight sm:text-4xl">
+    {copy.testimonials.heading}
+  </h2>
+
+  <div class="mt-12 grid gap-5 sm:grid-cols-2">
+    {copy.testimonials.items.map((testimonial) => (
+      <figure class="rounded-xl border border-rule bg-paper-raised p-6 shadow-[var(--shadow-card)]">
+        <blockquote class="leading-relaxed text-ink">
+          <p>{testimonial.quote}</p>
+        </blockquote>
+        <figcaption class="mt-4 text-sm text-ink-soft">
+          <span class="font-medium text-ink">{testimonial.name}</span> — {testimonial.role}, {testimonial.company}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import SEO from '../components/SEO.astro';
+import DemoBanner from '../components/DemoBanner.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { copyFor } from '../content/copy';
+import type { Locale, RouteKey } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  routeKey: RouteKey | null;
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { locale, routeKey, title, description, noindex = false } = Astro.props;
+const copy = copyFor(locale);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <SEO {locale} {routeKey} {title} {description} {noindex} />
+    <script is:inline>
+      // Blocking on purpose: reading the stored theme after first paint
+      // produces a visible flash of the wrong palette.
+      const stored = localStorage.getItem('despega-theme');
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme =
+        stored ?? (prefersDark ? 'dark' : 'light');
+    </script>
+  </head>
+  <body class="bg-paper font-text text-ink antialiased">
+    <a
+      href="#main"
+      class="sr-only rounded-full bg-accent px-4 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      {copy.a11y.skipToContent}
+    </a>
+    <DemoBanner {locale} />
+    <Header {locale} {routeKey} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer {locale} />
+  </body>
+</html>

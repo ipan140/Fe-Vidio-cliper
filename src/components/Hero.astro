@@ -1,0 +1,61 @@
+---
+import AppMockup from './AppMockup.astro';
+import { copyFor } from '../content/copy';
+import { SITE } from '../config/site';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = copyFor(locale);
+
+// An empty src resolves to the page's own URL, rendering the HTML document
+// itself as an image rather than failing visibly.
+if (SITE.hero.visual === 'image' && SITE.hero.image === '') {
+  throw new Error(
+    'SITE.hero.visual is "image" but SITE.hero.image is empty — set it to ' +
+      'your screenshot path, or switch visual back to "mockup".',
+  );
+}
+---
+
+<section class="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+  <div>
+    <p class="text-sm font-medium tracking-wide text-accent">{copy.hero.eyebrow}</p>
+    <h1 class="mt-4 font-display text-4xl leading-[1.1] tracking-tight sm:text-5xl">
+      {copy.hero.title}
+    </h1>
+    <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{copy.hero.subtitle}</p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="#signup"
+        class="rounded-full bg-accent px-6 py-3 font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        {copy.hero.ctaPrimary}
+      </a>
+      <a
+        href="#pricing"
+        class="rounded-full border border-rule px-6 py-3 font-medium transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        {copy.hero.ctaSecondary}
+      </a>
+    </div>
+  </div>
+
+  {SITE.hero.visual === 'mockup' ? (
+    <AppMockup {locale} />
+  ) : (
+    <img
+      src={SITE.hero.image}
+      alt={copy.hero.mockup.label}
+      width="1200"
+      height="760"
+      fetchpriority="high"
+      loading="eager"
+      class="rounded-xl border border-rule object-cover shadow-[var(--shadow-hero)]"
+    />
+  )}
+</section>

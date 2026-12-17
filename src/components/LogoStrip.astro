@@ -1,0 +1,27 @@
+---
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const copy = copyFor(Astro.props.locale);
+---
+
+<section class="border-y border-rule bg-paper-raised/50">
+  <div class="mx-auto max-w-6xl px-5 py-10">
+    <h2 class="text-center text-sm text-ink-faint">{copy.logos.heading}</h2>
+    <ul class="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
+      {copy.logos.items.map((company) => (
+        <li>
+          {company.mark ? (
+            <img src={company.mark} alt={company.name} height="24" class="h-6 opacity-60" />
+          ) : (
+            <span class="font-display text-lg text-ink-faint">{company.name}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

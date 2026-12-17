@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+/* Single source for the sticky header's height. Header.astro sets its own
+   height from this, and every scroll-mt-[var(--header-h)] target consumes
+   the same value, so the two can't drift apart the way a repeated "69px"
+   would. Despega's header content doesn't change height across breakpoints
+   (only the nav's visibility toggles), so one value covers every viewport. */
+:root {
+  --header-h: 69px;
+}

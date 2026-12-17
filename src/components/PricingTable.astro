@@ -1,0 +1,42 @@
+---
+import BillingToggle from './BillingToggle.astro';
+import PlanCard from './PlanCard.astro';
+import { getPlanPairs } from '../lib/content';
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = copyFor(locale);
+const plans = await getPlanPairs();
+
+// Tailwind's JIT scans for literal class names, so the count has to map
+// through a table rather than an interpolated `lg:grid-cols-${n}` — that
+// string would never appear in the compiled CSS. A fifth plan is outside
+// what this layout is designed for; it still renders, just not evenly.
+const GRID_COLUMNS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+};
+const gridColumnsClass = GRID_COLUMNS[plans.length] ?? 'lg:grid-cols-4';
+---
+
+<section id="pricing" data-billing-period="monthly" class="scroll-mt-[var(--header-h)] mx-auto max-w-6xl px-5 py-10 lg:py-16">
+  <div class="mx-auto max-w-2xl text-center">
+    <h2 class="font-display text-3xl tracking-tight sm:text-4xl">{copy.pricing.heading}</h2>
+    <p class="mt-4 text-lg leading-relaxed text-ink-soft">{copy.pricing.subheading}</p>
+  </div>
+
+  <BillingToggle {locale} />
+
+  <div class={`mt-12 grid gap-6 ${gridColumnsClass}`}>
+    {plans.map((plan) => (
+      <PlanCard {plan} {locale} />
+    ))}
+  </div>
+</section>

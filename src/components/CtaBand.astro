@@ -1,0 +1,22 @@
+---
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const copy = copyFor(Astro.props.locale);
+---
+
+<section class="bg-accent-wash">
+  <div class="mx-auto max-w-3xl px-5 py-10 text-center lg:py-16">
+    <h2 class="font-display text-3xl tracking-tight sm:text-4xl">{copy.cta.title}</h2>
+    <a
+      href="#signup"
+      class="mt-8 inline-block rounded-full bg-accent px-6 py-3 font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      {copy.hero.ctaPrimary}
+    </a>
+  </div>
+</section>

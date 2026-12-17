@@ -1,0 +1,31 @@
+---
+import { copyFor } from '../content/copy';
+import { otherLocale, routePath, type Locale, type RouteKey } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  routeKey: RouteKey | null;
+}
+
+const { locale, routeKey } = Astro.props;
+const target = otherLocale(locale);
+
+// The label belongs to the page you are on, not the page you are going to:
+// each locale's `switchLanguage` is already written in the other language
+// ('Ver en español' lives in copy.en.ts). Reading it from the target locale
+// inverts the control — the English page would invite you to view in English.
+const copy = copyFor(locale);
+
+// A page without a routeKey (the 404) has no counterpart, so the switch sends
+// the visitor to that locale's homepage rather than nowhere.
+const href = routePath(routeKey ?? 'home', target);
+---
+
+<a
+  href={href}
+  hreflang={target}
+  lang={target}
+  class="rounded-full border border-rule px-3 py-1.5 text-sm text-ink-soft transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+>
+  {copy.a11y.switchLanguage}
+</a>

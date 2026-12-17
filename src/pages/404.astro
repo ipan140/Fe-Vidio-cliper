@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { COPY_EN } from '../content/copy.en';
+import { COPY_ES } from '../content/copy.es';
+import { SITE } from '../config/site';
+import { routePath } from '../lib/i18n';
+
+// A 404 is reached by traffic whose language is unknown — mistyped URLs, stale
+// inbound links, crawlers. Showing both languages beats guessing wrong.
+// routeKey is null because this page has no locale counterpart to point at:
+// emitting hreflang here would advertise an /es/404 route that does not exist.
+---
+
+<Base
+  locale="en"
+  routeKey={null}
+  noindex
+  title={`${COPY_EN.notFound.title} — ${SITE.name}`}
+  description={COPY_EN.notFound.body}
+>
+  <section class="mx-auto max-w-2xl px-5 py-24 text-center">
+    <p class="font-display text-6xl text-accent">404</p>
+
+    <div class="mt-8">
+      <h1 class="font-display text-2xl">{COPY_EN.notFound.title}</h1>
+      <p class="mt-2 text-ink-soft">{COPY_EN.notFound.body}</p>
+      <a href={routePath('home', 'en')} class="mt-3 inline-block font-medium text-accent hover:underline">
+        {COPY_EN.notFound.home}
+      </a>
+    </div>
+
+    <div lang="es" class="mt-10 border-t border-rule pt-10">
+      <h2 class="font-display text-2xl">{COPY_ES.notFound.title}</h2>
+      <p class="mt-2 text-ink-soft">{COPY_ES.notFound.body}</p>
+      <a href={routePath('home', 'es')} class="mt-3 inline-block font-medium text-accent hover:underline">
+        {COPY_ES.notFound.home}
+      </a>
+    </div>
+  </section>
+</Base>

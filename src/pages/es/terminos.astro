@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { copyFor } from '../../content/copy';
+
+const locale = 'es';
+const copy = copyFor(locale);
+---
+
+<Base {locale} routeKey="terms" title={copy.legal.termsTitle} description={copy.legal.termsDescription}>
+  <section class="mx-auto max-w-2xl px-5 py-24">
+    <h1 class="font-display text-4xl tracking-tight">{copy.legal.termsTitle}</h1>
+    <div class="mt-8 rounded-lg border border-accent bg-accent-wash px-5 py-4 text-ink-soft">
+      <p>{copy.legal.placeholder}</p>
+    </div>
+  </section>
+</Base>

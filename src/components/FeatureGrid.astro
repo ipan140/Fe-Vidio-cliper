@@ -1,0 +1,24 @@
+---
+import FeatureCard from './FeatureCard.astro';
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const copy = copyFor(Astro.props.locale);
+---
+
+<section id="features" class="scroll-mt-[var(--header-h)] mx-auto max-w-6xl px-5 py-10 lg:py-16">
+  <div class="mx-auto max-w-2xl text-center">
+    <h2 class="font-display text-3xl tracking-tight sm:text-4xl">{copy.features.heading}</h2>
+    <p class="mt-4 text-lg leading-relaxed text-ink-soft">{copy.features.subheading}</p>
+  </div>
+
+  <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {copy.features.items.map((feature) => (
+      <FeatureCard icon={feature.icon} title={feature.title} body={feature.body} />
+    ))}
+  </div>
+</section>

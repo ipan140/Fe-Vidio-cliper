@@ -1,0 +1,26 @@
+---
+import Hero from './Hero.astro';
+import LogoStrip from './LogoStrip.astro';
+import FeatureGrid from './FeatureGrid.astro';
+import Testimonials from './Testimonials.astro';
+import PricingTable from './PricingTable.astro';
+import Faq from './Faq.astro';
+import SignupForm from './SignupForm.astro';
+import CtaBand from './CtaBand.astro';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Hero {locale} />
+<LogoStrip {locale} />
+<FeatureGrid {locale} />
+<Testimonials {locale} />
+<PricingTable {locale} />
+<Faq {locale} />
+<SignupForm {locale} />
+<CtaBand {locale} />

@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import { getFaqPairs } from '../lib/content';
+import { copyFor } from '../content/copy';
+import Icon from './Icon.astro';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = copyFor(locale);
+
+const questions = await Promise.all(
+  (await getFaqPairs()).map(async (pair) => {
+    const entry = locale === 'es' ? pair.es : pair.en;
+    const { Content } = await render(entry);
+    return { question: entry.data.question, Content };
+  }),
+);
+---
+
+<section id="faq" class="scroll-mt-[var(--header-h)] mx-auto max-w-3xl px-5 py-10 lg:py-16">
+  <h2 class="font-display text-3xl tracking-tight">{copy.faq.heading}</h2>
+  <p class="mt-3 text-ink-soft">{copy.faq.subheading}</p>
+
+  <div class="mt-8 divide-y divide-rule border-y border-rule">
+    {questions.map(({ question, Content }) => (
+      <details class="group py-4">
+        <summary class="flex cursor-pointer items-center gap-3 font-medium marker:content-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <Icon name="chevron" class="size-4 shrink-0 text-accent transition group-open:rotate-180" />
+          {question}
+        </summary>
+        <div class="mt-3 pl-7 leading-relaxed text-ink-soft">
+          <Content />
+        </div>
+      </details>
+    ))}
+  </div>
+</section>

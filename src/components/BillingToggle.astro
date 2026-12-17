@@ -1,0 +1,58 @@
+---
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const copy = copyFor(Astro.props.locale);
+---
+
+<div
+  class="mx-auto mt-8 flex w-fit rounded-full border border-rule p-1"
+  role="group"
+  aria-label={copy.pricing.billingToggleLabel}
+>
+  <button
+    type="button"
+    data-billing="monthly"
+    class="billing-option rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    aria-pressed="true"
+  >
+    {copy.pricing.monthly}
+  </button>
+  <button
+    type="button"
+    data-billing="yearly"
+    class="billing-option rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    aria-pressed="false"
+  >
+    {copy.pricing.yearly}
+  </button>
+</div>
+
+<style>
+  .billing-option[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  /* Both price sets ship in the HTML; the toggle only changes which is shown,
+     so the page is correct before JavaScript runs and with it disabled. */
+  :global([data-billing-period='yearly']) :global(.price-monthly) { display: none; }
+  :global([data-billing-period='monthly']) :global(.price-yearly) { display: none; }
+</style>
+
+<script>
+  const options = document.querySelectorAll<HTMLButtonElement>('.billing-option');
+  const pricing = document.getElementById('pricing')!;
+
+  for (const option of options) {
+    option.addEventListener('click', () => {
+      pricing.dataset.billingPeriod = option.dataset.billing!;
+      for (const other of options) {
+        other.setAttribute('aria-pressed', String(other === option));
+      }
+    });
+  }
+</script>

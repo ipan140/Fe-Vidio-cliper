@@ -1,0 +1,73 @@
+:root {
+  --paper: #fdfcf9;
+  --paper-raised: #ffffff;
+  --ink: #1c1917;
+  --ink-soft: #57534e;
+  --ink-faint: #736c68;
+  --rule: #e7e2d9;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-contrast: #ffffff;
+  --accent-wash: #fef3ec;
+
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-text: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 8px 24px rgb(28 25 23 / 0.06);
+  --shadow-hero: 0 24px 64px rgb(28 25 23 / 0.12);
+}
+
+[data-theme='dark'] {
+  --paper: #16130f;
+  --paper-raised: #1f1b16;
+  --ink: #f5f1ea;
+  --ink-soft: #c4bdb2;
+  --ink-faint: #92897e;
+  --rule: #332c24;
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-contrast: #16130f;
+  --accent-wash: #2a1f16;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-hero: 0 24px 64px rgb(0 0 0 / 0.5);
+}
+
+/* Without JavaScript, `Base.astro`'s inline script never runs and no
+   `data-theme` attribute is ever set — so the OS preference has to be read
+   in CSS too, or a no-JS visitor always gets the light palette regardless of
+   their system setting. `:not([data-theme='light'])` keeps this from
+   fighting the JS toggle: once a visitor picks light explicitly, the stored
+   choice wins even if their OS still prefers dark. Values are duplicated
+   from `[data-theme='dark']` above rather than shared, since plain CSS has
+   no way to OR a media query with an attribute selector. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #16130f;
+    --paper-raised: #1f1b16;
+    --ink: #f5f1ea;
+    --ink-soft: #c4bdb2;
+    --ink-faint: #92897e;
+    --rule: #332c24;
+    --accent: #fb923c;
+    --accent-hover: #fdba74;
+    --accent-contrast: #16130f;
+    --accent-wash: #2a1f16;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+    --shadow-hero: 0 24px 64px rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-wash: var(--accent-wash);
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+}

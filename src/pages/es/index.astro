@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Landing from '../../components/Landing.astro';
+import { copyFor } from '../../content/copy';
+
+const locale = 'es';
+const copy = copyFor(locale);
+---
+
+<Base {locale} routeKey="home" title={copy.meta.title} description={copy.meta.description}>
+  <Landing {locale} />
+</Base>

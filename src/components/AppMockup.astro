@@ -1,0 +1,48 @@
+---
+import { copyFor } from '../content/copy';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const copy = copyFor(Astro.props.locale);
+const bars = [38, 52, 44, 68, 61, 88];
+---
+
+<div
+  class="min-w-0 rounded-xl border border-rule bg-paper-raised shadow-[var(--shadow-hero)]"
+  role="img"
+  aria-label={copy.hero.mockup.label}
+>
+  <div class="flex items-center gap-2 border-b border-rule px-4 py-3">
+    <span class="size-2.5 rounded-full bg-ink-faint/50"></span>
+    <span class="size-2.5 rounded-full bg-ink-faint/50"></span>
+    <span class="size-2.5 rounded-full bg-ink-faint/50"></span>
+    <span class="ml-3 text-xs text-ink-faint">{copy.hero.mockup.domain}</span>
+  </div>
+
+  <div class="grid grid-cols-[minmax(5rem,7rem)_minmax(0,1fr)] gap-px bg-rule">
+    <div class="space-y-2 bg-paper-raised p-4">
+      <span class="block h-2 w-14 rounded-full bg-accent/70"></span>
+      <span class="block h-2 w-16 rounded-full bg-ink-faint/30"></span>
+      <span class="block h-2 w-12 rounded-full bg-ink-faint/30"></span>
+      <span class="block h-2 w-16 rounded-full bg-ink-faint/30"></span>
+    </div>
+
+    <div class="bg-paper-raised p-4">
+      <div class="flex items-end gap-2">
+        {bars.map((height) => (
+          <span class="min-w-0 max-w-6 flex-1 rounded-t bg-accent/80" style={`height:${height}px`}></span>
+        ))}
+        <span class="ml-auto shrink-0 self-start rounded-full bg-accent-wash px-2 py-1 text-xs font-medium text-accent">
+          {copy.hero.mockup.metric}
+        </span>
+      </div>
+      <div class="mt-4 space-y-2 border-t border-rule pt-4">
+        <span class="block h-2 w-4/5 rounded-full bg-ink-faint/25"></span>
+        <span class="block h-2 w-3/5 rounded-full bg-ink-faint/25"></span>
+      </div>
+    </div>
+  </div>
+</div>
