@@ -21,6 +21,10 @@ import Field from '../ui/Field.astro';
     <textarea id="clip-draft" rows="6" class="mono"></textarea>
   </Field>
 
+  <Field label="Thumbnail klip" forId="clip-thumbnail" hint="Unggah gambar (PNG/JPG) untuk thumbnail klip." class="mt">
+    <input id="clip-thumbnail" type="file" accept="image/*" />
+  </Field>
+
   <Field label="Riwayat review" class="mt">
     <div id="clip-reviews" class="list"></div>
   </Field>
@@ -36,6 +40,28 @@ import Field from '../ui/Field.astro';
     <button class="btn" data-variant="primary" id="clip-save">Simpan perubahan</button>
   </Fragment>
 </Modal>
+
+<script is:inline>
+  document.getElementById('clip-thumbnail')?.addEventListener('change', async (e) => {
+    const input = e.target;
+    const file = input?.files?.[0];
+    const modal = document.getElementById('clip-modal');
+    const clipId = modal?.dataset?.clipId;
+    if (!file || !clipId) return;
+    const session = JSON.parse(localStorage.getItem('clipper_session') || '{}');
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(`http://127.0.0.1:8080/api/v1/clips/${clipId}/thumbnail`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.token || ''}`,
+        'X-Workspace-ID': session.workspaceId || '',
+      },
+      body: fd,
+    });
+    if (res.ok) alert('Thumbnail klip berhasil diunggah!');
+  });
+</script>
 
 <style>
   .mt {

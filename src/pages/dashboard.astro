@@ -15,6 +15,8 @@ import GroupTable from '../components/dashboard/GroupTable.astro';
 import ClipGrid from '../components/dashboard/ClipGrid.astro';
 import ReviewGrid from '../components/dashboard/ReviewGrid.astro';
 import SettingsView from '../components/dashboard/SettingsView.astro';
+import PresetPanel from '../components/dashboard/settings/PresetPanel.astro';
+import StyleRulePanel from '../components/dashboard/settings/StyleRulePanel.astro';
 import DetailDrawer from '../components/dashboard/DetailDrawer.astro';
 import AddVideoModal from '../components/dashboard/AddVideoModal.astro';
 import BatchIngestModal from '../components/dashboard/BatchIngestModal.astro';
@@ -23,7 +25,7 @@ import ToastHost from '../components/dashboard/ToastHost.astro';
 ---
 
 <DashboardLayout title="Dashboard · Clipper Studio">
-  <StatusBanner />
+  <div class="hidden"><StatusBanner /></div>
   <PageHead />
 
   <section id="view-dashboard">
@@ -32,6 +34,30 @@ import ToastHost from '../components/dashboard/ToastHost.astro';
       <SourceTable />
     </div>
   </section>
+
+  <section id="view-studio" class="hidden">
+    <div class="tabs" role="tablist" style="margin-bottom:16px">
+      <button role="tab" aria-selected="true" onclick="document.getElementById('studio-preset').classList.remove('hidden');document.getElementById('studio-style').classList.add('hidden');this.setAttribute('aria-selected','true');this.nextElementSibling.setAttribute('aria-selected','false')">Preset render</button>
+      <button role="tab" aria-selected="false" onclick="document.getElementById('studio-style').classList.remove('hidden');document.getElementById('studio-preset').classList.add('hidden');this.setAttribute('aria-selected','true');this.previousElementSibling.setAttribute('aria-selected','false')">Aturan gaya</button>
+    </div>
+    <div id="studio-preset"><PresetPanel /></div>
+    <div id="studio-style" class="hidden"><StyleRulePanel /></div>
+  </section>
+
+  <script is:inline>
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest && e.target.closest('[data-view]');
+      if (!btn) return;
+      if (btn.getAttribute('data-view') === 'studio') {
+        document.querySelectorAll('section[id^="view-"]').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('view-studio')?.classList.remove('hidden');
+        const h1 = document.querySelector('.page-head h1');
+        if (h1) h1.textContent = 'Preset & Gaya';
+      } else {
+        document.getElementById('view-studio')?.classList.add('hidden');
+      }
+    });
+  </script>
 
   <section id="view-groups" class="hidden">
     <GroupTable />

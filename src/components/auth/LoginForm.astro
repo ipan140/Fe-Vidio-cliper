@@ -55,8 +55,6 @@ import Icon from '../ui/Icon.astro';
     <span id="auth-switch-text">Belum punya akun?</span>
     <button type="button" id="auth-switch">Daftar sekarang</button>
   </p>
-
-  <p class="api-hint">Terhubung ke <code id="api-base-label">…</code></p>
 </div>
 
 <style>
@@ -97,10 +95,8 @@ import Icon from '../ui/Icon.astro';
   const fullNameInput = document.getElementById('full_name') as HTMLInputElement;
   const switchBtn = document.getElementById('auth-switch') as HTMLButtonElement;
   const switchText = document.getElementById('auth-switch-text') as HTMLElement;
-  const apiLabel = document.getElementById('api-base-label') as HTMLElement;
 
   let mode: Mode = 'login';
-  apiLabel.textContent = API_BASE;
 
   // Theme switch lives here too, so /login follows the landing page without a
   // detour: same storage key, same attribute on <html>.

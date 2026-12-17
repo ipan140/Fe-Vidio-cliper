@@ -10,8 +10,10 @@
  *     <Fragment slot="overlays">…drawer / modals / toasts…</Fragment>
  *   </DashboardLayout>
  */
+import '../styles/theme.css';
 import '../styles/dashboard.css';
 import '../styles/dashboard-parts.css';
+import '@fontsource-variable/fraunces';
 import '@fontsource-variable/inter';
 import Sidebar from '../components/layout/Sidebar.astro';
 import Navbar from '../components/layout/Navbar.astro';
@@ -41,6 +43,152 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
     </script>
   </head>
   <body>
+    <style is:global>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-text);
+      }
+      .app,
+      .shell {
+        min-height: 100vh;
+        width: 100%;
+      }
+      .main {
+        min-height: 100vh;
+        width: 100%;
+        min-width: 0;
+        background-color: var(--paper);
+        color: var(--ink);
+      }
+      .sidebar > div:last-child,
+      .sidebar .nav-label:not(:first-of-type) {
+        display: none !important;
+      }
+      .main h1,
+      .main h2,
+      .page-head h1 {
+        font-family: var(--font-display);
+        color: var(--ink);
+        letter-spacing: -0.02em;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 1rem;
+      }
+      .stat-card,
+      .panel,
+      .card {
+        background-color: var(--paper-raised);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        box-shadow: var(--shadow-card);
+      }
+      .btn-primary,
+      button.primary {
+        background-color: var(--accent) !important;
+        color: var(--accent-contrast) !important;
+        border-radius: 10px;
+      }
+      .btn-primary:hover,
+      button.primary:hover {
+        background-color: var(--accent-hover) !important;
+      }
+      .main select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-color: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 0.45rem 2rem 0.45rem 0.75rem;
+        font-size: 0.875rem;
+        font-family: var(--font-text);
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23736c68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.65rem center;
+        transition: border-color 0.15s ease;
+      }
+      .main select:focus,
+      .main input:focus {
+        border-color: var(--accent);
+        outline: 2px solid color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .main table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .main table th,
+      .main table td {
+        border-bottom: 1px solid var(--rule);
+        border-right: 1px solid var(--rule);
+        padding: 0.75rem 0.9rem;
+      }
+      .main table th:last-child,
+      .main table td:last-child {
+        border-right: none;
+      }
+      .main table thead input,
+      .main table thead select {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .table-wrap,
+      .panel {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      @media (max-width: 768px) {
+        .main {
+          padding: 1rem;
+        }
+        .page-head {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.75rem;
+        }
+        .stat-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.75rem;
+        }
+      }
+      @media (min-width: 769px) {
+        .app.nav-collapsed .shell {
+          grid-template-columns: 68px minmax(0, 1fr) !important;
+        }
+        .app.nav-collapsed .sidebar {
+          width: 68px !important;
+          min-width: 68px !important;
+          overflow: hidden;
+        }
+        .app.nav-collapsed .sidebar .nav-item > *:not(svg),
+        .app.nav-collapsed .sidebar .nav-label,
+        .app.nav-collapsed .sidebar .nav-badge,
+        .app.nav-collapsed .sidebar .badge,
+        .app.nav-collapsed .sidebar-section,
+        .app.nav-collapsed .sidebar .nav-section,
+        .app.nav-collapsed .sidebar .brand > div,
+        .app.nav-collapsed .sidebar > div:last-child {
+          display: none !important;
+        }
+        .app.nav-collapsed .sidebar .nav-item {
+          font-size: 0 !important;
+          justify-content: center;
+          padding: 0.75rem 0 !important;
+          gap: 0 !important;
+        }
+        .app.nav-collapsed .sidebar .nav-item svg {
+          width: 20px;
+          height: 20px;
+          flex-shrink: 0;
+        }
+      }
+    </style>
     <div class="app" id="app">
       <div class="shell">
         <Sidebar />
@@ -56,5 +204,15 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
 
       <slot name="overlays" />
     </div>
+    <script is:inline>
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest && e.target.closest('[data-action="toggle-nav"]');
+        if (!btn) return;
+        const app = document.getElementById('app');
+        if (app && window.innerWidth >= 769) {
+          app.classList.toggle('nav-collapsed');
+        }
+      });
+    </script>
   </body>
 </html>

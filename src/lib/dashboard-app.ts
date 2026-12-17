@@ -595,14 +595,7 @@ function renderDrawer(source: VideoSource, clips: RenderedClip[]) {
   $('drawer-body').innerHTML = `
     <section class="drawer-section">
       <h3>Ringkasan</h3>
-      ${
-        blockers.length
-          ? `<div class="banner" style="margin-bottom: 12px; font-size: 11.5px">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-              <div>Render belum akan menghasilkan video: <strong>${esc(blockers.join(', '))}</strong>.</div>
-            </div>`
-          : ''
-      }
+      ${''}
       <dl class="kv">
         <dt>Status</dt><dd>${pill(source.status)}</dd>
         <dt>Durasi</dt><dd>${fmtDuration(source.duration_sec)}</dd>
@@ -612,7 +605,16 @@ function renderDrawer(source: VideoSource, clips: RenderedClip[]) {
         <dt>Berkas lokal</dt><dd class="mono">${esc(source.raw_file_path || '–')}</dd>
         <dt>ID</dt><dd class="mono" style="font-size:10.5px">${esc(source.id)}</dd>
       </dl>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
+        <select id="drawer-aspect-ratio" style="padding:4px 8px;border-radius:8px;border:1px solid var(--rule);font-size:12px">
+          <option value="9:16" selected>9:16 (TikTok/Reels/Shorts)</option>
+          <option value="16:9">16:9 (YouTube)</option>
+          <option value="1:1">1:1 (IG Square)</option>
+          <option value="4:5">4:5 (IG Portrait)</option>
+          <option value="3:4">3:4 (CapCut Portrait)</option>
+          <option value="4:3">4:3 (Classic)</option>
+          <option value="21:9">21:9 (Cinematic)</option>
+        </select>
         <button class="btn btn-sm" data-action="render-all" data-source="${esc(source.id)}">Render semua kandidat</button>
         <button class="btn btn-sm" data-action="rename" data-id="${esc(source.id)}">Ubah judul</button>
         <button class="btn btn-sm" data-variant="danger" data-action="delete" data-id="${esc(source.id)}">Hapus video</button>
@@ -677,6 +679,12 @@ function renderClips() {
             <button class="btn btn-sm" data-action="srt" data-clip="${esc(clip.id)}" ${
               clip.srt_path ? '' : 'disabled'
             }>SRT</button>
+            <button class="btn btn-sm" data-action="approve" data-clip="${esc(clip.id)}" ${
+              clip.status === 'ready' ? '' : 'disabled'
+            }>Setujui</button>
+            <button class="btn btn-sm" data-variant="danger" data-action="reject" data-clip="${esc(clip.id)}" ${
+              clip.status === 'ready' ? '' : 'disabled'
+            }>Tolak</button>
           </div>
         </div>
       </article>`,
@@ -730,11 +738,15 @@ function renderWorkspaces() {
           <div class="settings-item-title">${esc(workspace.name)}</div>
           <div class="settings-item-sub mono">${esc(workspace.id)}</div>
         </div>
-        ${
-          workspace.id === activeId
-            ? '<span class="pill" data-tone="ready">Aktif</span>'
-            : `<button class="btn btn-sm" data-action="switch-workspace" data-id="${esc(workspace.id)}">Pakai</button>`
-        }
+        <div style="display:flex;gap:6px;align-items:center">
+          ${
+            workspace.id === activeId
+              ? '<span class="pill" data-tone="ready">Aktif</span>'
+              : `<button class="btn btn-sm" data-action="switch-workspace" data-id="${esc(workspace.id)}">Pakai</button>`
+          }
+          <button class="btn btn-sm" data-action="edit-workspace" data-id="${esc(workspace.id)}" data-name="${esc(workspace.name)}">Edit</button>
+          <button class="btn btn-sm" data-variant="danger" data-action="delete-workspace" data-id="${esc(workspace.id)}">Hapus</button>
+        </div>
       </div>`,
     )
     .join('');
@@ -1480,9 +1492,12 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'render-all':
       if (target.dataset.source) {
+        const ratioEl = document.getElementById('drawer-aspect-ratio') as HTMLSelectElement | null;
+        const aspectRatio = ratioEl?.value || '9:16';
         await actionRender(
           target.dataset.source,
           state.tracks.map((track) => track.id),
+          aspectRatio,
         );
       }
       return;
@@ -1528,6 +1543,47 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'switch-workspace':
       if (target.dataset.id) await actionSwitchWorkspace(target.dataset.id);
+      return;
+    case 'edit-workspace':
+      if (target.dataset.id) {
+        const nextName = prompt('Nama workspace baru:', target.dataset.name || '');
+        if (nextName && nextName.trim()) {
+          try {
+            const res = await fetch(`${API_BASE}/api/v1/workspaces/${target.dataset.id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${getSession()?.token || ''}`,
+              },
+              body: JSON.stringify({ name: nextName.trim() }),
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            toast('Workspace diperbarui', 'success');
+            await loadSettingsLists();
+            await refresh();
+          } catch (err) {
+            toast(err instanceof Error ? err.message : 'Gagal mengubah workspace', 'error');
+          }
+        }
+      }
+      return;
+    case 'delete-workspace':
+      if (target.dataset.id) {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/workspaces/${target.dataset.id}`, {
+            method: 'DELETE',
+            headers: {
+              Authorization: `Bearer ${getSession()?.token || ''}`,
+            },
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          toast('Workspace dihapus', 'success');
+          await loadSettingsLists();
+          await refresh();
+        } catch (err) {
+          toast(err instanceof Error ? err.message : 'Gagal menghapus workspace', 'error');
+        }
+      }
       return;
     case 'upload-avatar':
       await submitAvatar();

@@ -6,15 +6,11 @@
  */
 import ProfilePanel from './settings/ProfilePanel.astro';
 import WorkspacePanel from './settings/WorkspacePanel.astro';
-import PresetPanel from './settings/PresetPanel.astro';
-import StyleRulePanel from './settings/StyleRulePanel.astro';
 import BackendHealth from './settings/BackendHealth.astro';
 
 const tabs = [
   { id: 'profile', label: 'Profil' },
   { id: 'workspace', label: 'Workspace' },
-  { id: 'preset', label: 'Preset render' },
-  { id: 'style', label: 'Aturan gaya' },
 ];
 ---
 
@@ -30,8 +26,6 @@ const tabs = [
 
 <div id="settings-profile"><ProfilePanel /></div>
 <div id="settings-workspace" class="hidden"><WorkspacePanel /></div>
-<div id="settings-preset" class="hidden"><PresetPanel /></div>
-<div id="settings-style" class="hidden"><StyleRulePanel /></div>
 
 <div style="margin-top: 16px"><BackendHealth /></div>
 
