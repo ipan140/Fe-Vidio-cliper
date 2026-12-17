@@ -381,7 +381,8 @@ function renderStats() {
   $('nav-source-count').textContent = String(state.sources.length);
   $('nav-group-count').textContent = String(state.groups.length);
   $('nav-clip-count').textContent = String(state.clips.length);
-  $('nav-review-count').textContent = String(clipsReady);
+  const reviewBadge = document.getElementById('nav-review-count');
+  if (reviewBadge) reviewBadge.textContent = String(clipsReady);
 }
 
 function renderNotifications() {
@@ -427,6 +428,16 @@ function filteredSources(): VideoSource[] {
 }
 
 function renderSourcesTable() {
+  const langSelect = document.getElementById('filter-lang') as HTMLSelectElement | null;
+  if (langSelect) {
+    const current = langSelect.value;
+    const langs = Array.from(new Set(state.sources.map((s) => s.sub_lang).filter(Boolean)));
+    langSelect.innerHTML =
+      '<option value="">Semua</option>' +
+      langs.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+    if (langs.includes(current)) langSelect.value = current;
+  }
+
   const body = $('sources-body');
   const rows = filteredSources();
   $('table-count').textContent = `${rows.length} video`;
@@ -663,7 +674,11 @@ function renderClips() {
       (clip) => `
       <article class="clip-card">
         <div class="clip-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="14" height="14" rx="2.5"/><path d="m20.5 8.5-4 3.5 4 3.5z"/></svg>
+          ${
+            (clip as unknown as { thumbnail_url?: string }).thumbnail_url
+              ? `<img src="${API_BASE}${esc((clip as unknown as { thumbnail_url?: string }).thumbnail_url || '')}" alt="Thumbnail" style="width:100%;height:100%;object-fit:cover;border-radius:10px" />`
+              : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="14" height="14" rx="2.5"/><path d="m20.5 8.5-4 3.5 4 3.5z"/></svg>'
+          }
         </div>
         <div class="clip-meta">
           <span class="hook">${esc(clip.hook || draftHookOf(clip) || 'Klip tanpa hook')}</span>
@@ -710,7 +725,11 @@ function renderReviews() {
       (clip) => `
       <article class="clip-card">
         <div class="clip-thumb">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="14" height="14" rx="2.5"/><path d="m20.5 8.5-4 3.5 4 3.5z"/></svg>
+          ${
+            (clip as unknown as { thumbnail_url?: string }).thumbnail_url
+              ? `<img src="${API_BASE}${esc((clip as unknown as { thumbnail_url?: string }).thumbnail_url || '')}" alt="Thumbnail" style="width:100%;height:100%;object-fit:cover;border-radius:10px" />`
+              : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="14" height="14" rx="2.5"/><path d="m20.5 8.5-4 3.5 4 3.5z"/></svg>'
+          }
         </div>
         <div class="clip-meta">
           <span class="hook">${esc(clip.hook || draftHookOf(clip) || 'Klip tanpa hook')}</span>
@@ -933,6 +952,7 @@ async function openClipEditor(clipId: string) {
   const clip = state.clips.find((item) => item.id === clipId);
   if (!clip) return;
   state.editingClipId = clipId;
+  $('clip-modal').dataset.clipId = clipId;
   $('clip-title').textContent = `Edit klip · ${clip.aspect_ratio || '9:16'}`;
   ($('clip-hook') as HTMLInputElement).value = clip.hook ?? '';
   ($('clip-draft') as HTMLTextAreaElement).value = clip.draft_copy_json || '[]';

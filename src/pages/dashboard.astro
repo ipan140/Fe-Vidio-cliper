@@ -37,12 +37,74 @@ import ToastHost from '../components/dashboard/ToastHost.astro';
 
   <section id="view-studio" class="hidden">
     <div class="tabs" role="tablist" style="margin-bottom:16px">
-      <button role="tab" aria-selected="true" onclick="document.getElementById('studio-preset').classList.remove('hidden');document.getElementById('studio-style').classList.add('hidden');this.setAttribute('aria-selected','true');this.nextElementSibling.setAttribute('aria-selected','false')">Preset render</button>
-      <button role="tab" aria-selected="false" onclick="document.getElementById('studio-style').classList.remove('hidden');document.getElementById('studio-preset').classList.add('hidden');this.setAttribute('aria-selected','true');this.previousElementSibling.setAttribute('aria-selected','false')">Aturan gaya</button>
+      <button role="tab" aria-selected="true" onclick="['studio-preset','studio-style','studio-lang'].forEach((id,i)=>document.getElementById(id).classList.toggle('hidden',i!==0));this.parentElement.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',String(i===0)))">Preset render</button>
+      <button role="tab" aria-selected="false" onclick="['studio-preset','studio-style','studio-lang'].forEach((id,i)=>document.getElementById(id).classList.toggle('hidden',i!==1));this.parentElement.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',String(i===1)))">Aturan gaya</button>
+      <button role="tab" aria-selected="false" onclick="['studio-preset','studio-style','studio-lang'].forEach((id,i)=>document.getElementById(id).classList.toggle('hidden',i!==2));this.parentElement.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',String(i===2)));window.loadLangs&&window.loadLangs()">Bahasa</button>
     </div>
     <div id="studio-preset"><PresetPanel /></div>
     <div id="studio-style" class="hidden"><StyleRulePanel /></div>
+    <div id="studio-lang" class="hidden">
+      <div class="panel" style="padding:20px">
+        <h3 style="margin-top:0">Kelola Bahasa Subtitle</h3>
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <input id="lang-code" placeholder="Kode (misal: en,id / ja / ko / all)" style="flex:1;min-width:160px;padding:8px;border-radius:8px;border:1px solid var(--rule)" />
+          <input id="lang-label" placeholder="Label (misal: Indonesia & Inggris)" style="flex:1;min-width:160px;padding:8px;border-radius:8px;border:1px solid var(--rule)" />
+          <button class="btn btn-primary" type="button" onclick="window.addLang&&window.addLang()">Tambah Bahasa</button>
+        </div>
+        <div id="lang-list" style="display:grid;gap:8px"></div>
+      </div>
+    </div>
   </section>
+
+  <script is:inline>
+    (function(){
+      const getToken = () => {
+        for (let i = 0; i < localStorage.length; i++) {
+          try { const v = JSON.parse(localStorage.getItem(localStorage.key(i)) || '{}'); if (v && v.token) return v.token; } catch {}
+        }
+        return '';
+      };
+      window.loadLangs = async () => {
+        const res = await fetch('http://127.0.0.1:8080/api/v1/languages', { headers: { Authorization: 'Bearer ' + getToken() } });
+        const json = await res.json();
+        const list = document.getElementById('lang-list');
+        if (!list) return;
+        list.innerHTML = (json.data || []).map((l) => `
+          <div class="settings-item" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:10px">
+            <div><strong>${l.code}</strong> — <span style="opacity:.8">${l.label}</span></div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm" onclick="window.editLang('${l.id}','${l.code}','${l.label}')">Edit</button>
+              <button class="btn btn-sm" data-variant="danger" onclick="window.delLang('${l.id}')">Hapus</button>
+            </div>
+          </div>`).join('') || '<div style="opacity:.6">Belum ada bahasa.</div>';
+      };
+      window.addLang = async () => {
+        const code = document.getElementById('lang-code').value.trim();
+        const label = document.getElementById('lang-label').value.trim();
+        if (!code || !label) return;
+        await fetch('http://127.0.0.1:8080/api/v1/languages', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+          body: JSON.stringify({ code, label })
+        });
+        document.getElementById('lang-code').value = '';
+        document.getElementById('lang-label').value = '';
+        window.loadLangs();
+      };
+      window.editLang = async (id, c, l) => {
+        const code = prompt('Kode bahasa:', c); if (!code) return;
+        const label = prompt('Label bahasa:', l); if (!label) return;
+        await fetch('http://127.0.0.1:8080/api/v1/languages/' + id, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+          body: JSON.stringify({ code, label })
+        });
+        window.loadLangs();
+      };
+      window.delLang = async (id) => {
+        await fetch('http://127.0.0.1:8080/api/v1/languages/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + getToken() } });
+        window.loadLangs();
+      };
+    })();
+  </script>
 
   <script is:inline>
     document.addEventListener('click', (e) => {

@@ -48,7 +48,13 @@ import Field from '../ui/Field.astro';
     const modal = document.getElementById('clip-modal');
     const clipId = modal?.dataset?.clipId;
     if (!file || !clipId) return;
-    const session = JSON.parse(localStorage.getItem('clipper_session') || '{}');
+    let session = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      try {
+        const val = JSON.parse(localStorage.getItem(localStorage.key(i)) || '{}');
+        if (val && val.token) { session = val; break; }
+      } catch {}
+    }
     const fd = new FormData();
     fd.append('file', file);
     const res = await fetch(`http://127.0.0.1:8080/api/v1/clips/${clipId}/thumbnail`, {
@@ -59,7 +65,10 @@ import Field from '../ui/Field.astro';
       },
       body: fd,
     });
-    if (res.ok) alert('Thumbnail klip berhasil diunggah!');
+    if (res.ok) {
+      alert('Thumbnail klip berhasil diunggah!');
+      window.location.reload();
+    }
   });
 </script>
 
