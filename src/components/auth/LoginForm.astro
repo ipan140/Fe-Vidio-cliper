@@ -1,0 +1,153 @@
+---
+/**
+ * Login / register form. On success it stores the JWT plus an active workspace
+ * in localStorage and hands off to /dashboard.
+ */
+import Field from '../ui/Field.astro';
+---
+
+<div class="login-card">
+  <div>
+    <h2 id="auth-title">Masuk ke dasbor</h2>
+    <p class="lead" id="auth-lead">Gunakan akun workspace kamu untuk mengelola pustaka video.</p>
+  </div>
+
+  <div id="auth-error" class="form-error hidden" role="alert"></div>
+
+  <form id="auth-form" novalidate>
+    <Field label="Nama lengkap" forId="full_name" class="hidden mb" id="fullname-field">
+      <input id="full_name" name="full_name" type="text" autocomplete="name" placeholder="Michael Stief" />
+    </Field>
+
+    <Field label="Email" forId="email" class="mb">
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        placeholder="nama@perusahaan.com"
+      />
+    </Field>
+
+    <Field label="Kata sandi" forId="password" class="mb-lg">
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        placeholder="Minimal 6 karakter"
+      />
+    </Field>
+
+    <button class="btn" data-variant="primary" type="submit" id="auth-submit" style="width: 100%">
+      Masuk
+    </button>
+  </form>
+
+  <p class="login-alt">
+    <span id="auth-switch-text">Belum punya akun?</span>
+    <button type="button" id="auth-switch">Daftar sekarang</button>
+  </p>
+
+  <p class="api-hint">Terhubung ke <code id="api-base-label">…</code></p>
+</div>
+
+<style>
+  .mb {
+    margin-bottom: 14px;
+  }
+
+  .mb-lg {
+    margin-bottom: 18px;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+
+<script>
+  import { api, API_BASE, getSession, setSession } from '../../lib/api';
+
+  type Mode = 'login' | 'register';
+
+  const form = document.getElementById('auth-form') as HTMLFormElement;
+  const errorBox = document.getElementById('auth-error') as HTMLDivElement;
+  const title = document.getElementById('auth-title') as HTMLElement;
+  const lead = document.getElementById('auth-lead') as HTMLElement;
+  const submit = document.getElementById('auth-submit') as HTMLButtonElement;
+  const fullNameField = document.getElementById('fullname-field') as HTMLElement;
+  const fullNameInput = document.getElementById('full_name') as HTMLInputElement;
+  const switchBtn = document.getElementById('auth-switch') as HTMLButtonElement;
+  const switchText = document.getElementById('auth-switch-text') as HTMLElement;
+  const apiLabel = document.getElementById('api-base-label') as HTMLElement;
+
+  let mode: Mode = 'login';
+  apiLabel.textContent = API_BASE;
+
+  if (getSession()?.token && getSession()?.workspaceId) {
+    location.replace('/dashboard');
+  }
+
+  const showError = (message: string) => {
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  };
+
+  const clearError = () => {
+    errorBox.classList.add('hidden');
+    errorBox.textContent = '';
+  };
+
+  function setMode(next: Mode) {
+    mode = next;
+    const registering = next === 'register';
+    title.textContent = registering ? 'Buat akun baru' : 'Masuk ke dasbor';
+    lead.textContent = registering
+      ? 'Akun ini akan menjadi pemilik workspace pertama kamu.'
+      : 'Gunakan akun workspace kamu untuk mengelola pustaka video.';
+    submit.textContent = registering ? 'Daftar & lanjut' : 'Masuk';
+    switchText.textContent = registering ? 'Sudah punya akun?' : 'Belum punya akun?';
+    switchBtn.textContent = registering ? 'Masuk di sini' : 'Daftar sekarang';
+    fullNameField.classList.toggle('hidden', !registering);
+    fullNameInput.required = registering;
+    clearError();
+  }
+
+  switchBtn.addEventListener('click', () => setMode(mode === 'login' ? 'register' : 'login'));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError();
+    submit.disabled = true;
+    const previousLabel = submit.textContent;
+    submit.textContent = 'Menghubungkan…';
+
+    try {
+      const email = (document.getElementById('email') as HTMLInputElement).value.trim();
+      const password = (document.getElementById('password') as HTMLInputElement).value;
+
+      if (!email || !password) throw new Error('Email dan kata sandi wajib diisi.');
+
+      if (mode === 'register') {
+        await api.register(email, password, fullNameInput.value.trim());
+      }
+
+      const { token, user } = await api.login(email, password);
+      setSession({ token, user, workspaceId: null });
+
+      const workspaces = await api.listWorkspaces();
+      const workspace = workspaces[0] ?? (await api.createWorkspace('Workspace Saya'));
+      setSession({ token, user, workspaceId: workspace.id });
+
+      location.replace('/dashboard');
+    } catch (error) {
+      showError(error instanceof Error ? error.message : 'Terjadi kesalahan tak terduga.');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = previousLabel;
+    }
+  });
+</script>

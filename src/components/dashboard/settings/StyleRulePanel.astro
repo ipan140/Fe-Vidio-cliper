@@ -1,0 +1,27 @@
+---
+/**
+ * Style rules: free-form prompts that steer the AI track finder. Read via
+ * GET /style-rules/:workspaceId, created via POST /style-rules.
+ */
+import Panel from '../../ui/Panel.astro';
+import Field from '../../ui/Field.astro';
+---
+
+<Panel title="Aturan gaya (prompt AI)" countId="style-count" count="0" class="settings-panel">
+  <div class="settings-grid">
+    <div id="style-list" class="list"></div>
+
+    <form id="style-form" class="stack">
+      <Field label="Nama aturan" forId="style-name">
+        <input id="style-name" type="text" placeholder="Hook tegas, tanpa clickbait" />
+      </Field>
+      <Field label="Prompt" forId="style-prompt">
+        <textarea
+          id="style-prompt"
+          rows="4"
+          placeholder="Pilih momen dengan konflik jelas dan kalimat pembuka yang mengejutkan…"></textarea>
+      </Field>
+      <button class="btn" data-variant="primary" type="submit">Tambah aturan</button>
+    </form>
+  </div>
+</Panel>

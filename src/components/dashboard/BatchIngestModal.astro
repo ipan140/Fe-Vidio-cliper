@@ -1,0 +1,33 @@
+---
+/**
+ * Bulk ingest: creates a video group plus one source per URL in a single
+ * POST /sources/batch-ingest call.
+ */
+import Modal from '../ui/Modal.astro';
+import Field from '../ui/Field.astro';
+---
+
+<Modal id="batch-modal" title="Impor massal ke grup" closeAction="close-batch">
+  <Field label="Nama grup" forId="batch-name">
+    <input id="batch-name" type="text" placeholder="Kampanye Q1 2027" />
+  </Field>
+
+  <Field label="URL video (satu per baris)" forId="batch-urls" class="mt">
+    <textarea
+      id="batch-urls"
+      rows="6"
+      placeholder="https://youtu.be/…
+https://tiktok.com/@akun/video/…"></textarea>
+  </Field>
+
+  <Fragment slot="footer">
+    <button class="btn" data-action="close-batch">Batal</button>
+    <button class="btn" data-variant="primary" id="batch-submit">Buat grup & antrekan</button>
+  </Fragment>
+</Modal>
+
+<style>
+  .mt {
+    margin-top: 12px;
+  }
+</style>

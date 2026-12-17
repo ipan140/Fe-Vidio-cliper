@@ -1,0 +1,23 @@
+---
+/**
+ * Right-hand detail drawer for one video source: metadata, clip candidates and
+ * rendered clips. Content is injected by the controller because it depends on
+ * two follow-up requests (/tracks and /clips for the source).
+ */
+import Icon from '../ui/Icon.astro';
+---
+
+<div class="drawer-backdrop" id="drawer-backdrop" data-open="false"></div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div style="min-width: 0; flex: 1">
+      <h2 id="drawer-title">Detail video</h2>
+      <div class="sub" id="drawer-sub"></div>
+    </div>
+    <button class="icon-btn" data-action="close-drawer" aria-label="Tutup">
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>

@@ -1,0 +1,27 @@
+---
+/**
+ * Workspace switcher: lists GET /workspaces, creates via POST /workspaces and
+ * moves the active workspace id in the stored session.
+ */
+import Panel from '../../ui/Panel.astro';
+import Field from '../../ui/Field.astro';
+---
+
+<Panel title="Workspace" countId="workspace-count" count="0" class="settings-panel">
+  <div class="settings-grid">
+    <div class="stack">
+      <div id="workspace-list" class="list"></div>
+    </div>
+
+    <form id="workspace-form" class="stack">
+      <Field
+        label="Buat workspace baru"
+        forId="workspace-name"
+        hint="Workspace baru otomatis menjadi workspace aktif."
+      >
+        <input id="workspace-name" type="text" placeholder="Nama workspace" />
+      </Field>
+      <button class="btn" data-variant="primary" type="submit">Buat workspace</button>
+    </form>
+  </div>
+</Panel>

@@ -1,0 +1,22 @@
+---
+/**
+ * Labelled form control wrapper: keeps the label, control and hint spacing
+ * identical across settings forms.
+ */
+interface Props {
+  label: string;
+  forId?: string;
+  hint?: string;
+  class?: string;
+  /** Wrapper id, used when the controller toggles a whole field. */
+  id?: string;
+}
+
+const { label, forId, hint, class: className = '', id } = Astro.props;
+---
+
+<div class:list={['field', className]} id={id}>
+  <label for={forId}>{label}</label>
+  <slot />
+  {hint && <span class="hint" set:html={hint} />}
+</div>

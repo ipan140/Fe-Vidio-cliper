@@ -15,7 +15,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      // /dashboard and /login are internal tooling behind auth — never index them.
+      filter: (page) => !page.includes('/404') && !page.includes('/dashboard') && !page.includes('/login'),
     }),
   ],
   vite: { plugins: [tailwindcss()] },

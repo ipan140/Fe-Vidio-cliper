@@ -1,0 +1,41 @@
+---
+/**
+ * White content card with an optional icon, count badge and right-aligned tools.
+ *
+ * `countId` is wired to the client controller, which updates the text as data
+ * arrives; pass `count` for a static label instead.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  icon?: string;
+  count?: string;
+  countId?: string;
+  class?: string;
+  /** Skip body padding for panels whose content fills the edge (tables, grids). */
+  flush?: boolean;
+}
+
+const { title, icon, count, countId, class: className = '', flush = false } = Astro.props;
+---
+
+<section class:list={['panel', className]}>
+  <div class="panel-head">
+    <h2>
+      {icon && <Icon name={icon} />}
+      {title}
+    </h2>
+    {(count || countId) && <span class="panel-count" id={countId}>{count}</span>}
+    <div class="panel-tools">
+      <slot name="tools" />
+    </div>
+  </div>
+  {flush ? <slot /> : <div class="panel-body"><slot /></div>}
+</section>
+
+<style>
+  .panel-body {
+    padding: 16px 18px;
+  }
+</style>

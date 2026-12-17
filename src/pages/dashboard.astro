@@ -1,0 +1,76 @@
+---
+/**
+ * /dashboard — composition only.
+ *
+ * All markup lives in components under components/dashboard; the behaviour is
+ * in lib/dashboard-app.ts, which binds to the ids rendered here.
+ */
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+import SidebarNav from '../components/dashboard/SidebarNav.astro';
+import TopBar from '../components/dashboard/TopBar.astro';
+import StatusBanner from '../components/dashboard/StatusBanner.astro';
+import PageHead from '../components/dashboard/PageHead.astro';
+import StatGrid from '../components/dashboard/StatGrid.astro';
+import SourceTable from '../components/dashboard/SourceTable.astro';
+import GroupTable from '../components/dashboard/GroupTable.astro';
+import ClipGrid from '../components/dashboard/ClipGrid.astro';
+import ReviewGrid from '../components/dashboard/ReviewGrid.astro';
+import SettingsView from '../components/dashboard/SettingsView.astro';
+import DetailDrawer from '../components/dashboard/DetailDrawer.astro';
+import AddVideoModal from '../components/dashboard/AddVideoModal.astro';
+import BatchIngestModal from '../components/dashboard/BatchIngestModal.astro';
+import ClipEditorModal from '../components/dashboard/ClipEditorModal.astro';
+import ToastHost from '../components/dashboard/ToastHost.astro';
+---
+
+<DashboardLayout title="Dashboard · Clipper Studio">
+  <div class="app" id="app">
+    <div class="shell">
+      <SidebarNav />
+
+      <div class="main">
+        <TopBar />
+
+        <div class="page">
+          <StatusBanner />
+          <PageHead />
+
+          <section id="view-dashboard">
+            <StatGrid />
+            <div style="margin-top: 18px">
+              <SourceTable />
+            </div>
+          </section>
+
+          <section id="view-groups" class="hidden">
+            <GroupTable />
+          </section>
+
+          <section id="view-clips" class="hidden">
+            <ClipGrid />
+          </section>
+
+          <section id="view-reviews" class="hidden">
+            <ReviewGrid />
+          </section>
+
+          <section id="view-settings" class="hidden">
+            <SettingsView />
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <DetailDrawer />
+    <AddVideoModal />
+    <BatchIngestModal />
+    <ClipEditorModal />
+    <ToastHost />
+  </div>
+</DashboardLayout>
+
+<script>
+  import { mountDashboard } from '../lib/dashboard-app';
+
+  mountDashboard();
+</script>

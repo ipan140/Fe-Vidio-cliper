@@ -1,0 +1,22 @@
+---
+/**
+ * The eight KPI tiles. Declared as data so the page reads like a dashboard spec;
+ * values are filled in by the client controller.
+ */
+import StatCard from './StatCard.astro';
+
+const tiles = [
+  { statId: 'total', statKey: '', label: 'Total video', icon: 'layers', accent: '#64748b', bg: '#ffffff', ink: '#0f172a' },
+  { statId: 'queued', statKey: 'queued', label: 'Antrean', icon: 'clock', accent: '#b45309', bg: '#fffbeb', ink: '#b45309', filterable: true },
+  { statId: 'downloading', statKey: 'downloading', label: 'Mengunduh', icon: 'download', accent: '#1d4ed8', bg: '#eff6ff', ink: '#1d4ed8', filterable: true },
+  { statId: 'transcribed', statKey: 'transcribed', label: 'Siap klip', icon: 'text', accent: '#6d28d9', bg: '#f5f3ff', ink: '#6d28d9', filterable: true },
+  { statId: 'failed', statKey: 'failed', label: 'Gagal', icon: 'alert', accent: '#b91c1c', bg: '#fef2f2', ink: '#b91c1c', filterable: true },
+  { statId: 'clips-total', statKey: 'clips', label: 'Klip terender', icon: 'scissors', accent: '#0f766e', bg: '#f0fdfa', ink: '#0f766e' },
+  { statId: 'clips-ready', statKey: 'clips', label: 'Klip siap', icon: 'check', accent: '#15803d', bg: '#f0fdf4', ink: '#15803d' },
+  { statId: 'clips-processing', statKey: 'clips', label: 'Klip diproses', icon: 'flag', accent: '#4338ca', bg: '#eef2ff', ink: '#4338ca' },
+];
+---
+
+<div class="stats" id="stats">
+  {tiles.map((tile) => <StatCard {...tile} />)}
+</div>

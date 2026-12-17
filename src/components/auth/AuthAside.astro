@@ -1,0 +1,42 @@
+---
+/**
+ * Marketing-free value proposition panel shown beside the auth form.
+ */
+import Icon from '../ui/Icon.astro';
+
+const benefits = [
+  'Impor lewat tautan YouTube/TikTok atau unggah berkas langsung',
+  'Pantau status tiap sumber video dan progres worker secara real time',
+  'Tinjau skor kandidat klip sebelum merender dan menyunting hook',
+];
+---
+
+<section class="login-art">
+  <div class="brand">
+    <span class="brand-mark">CL</span>
+    <div>
+      <div class="brand-name">Clipper Studio</div>
+      <div class="brand-sub">Video Repurposing Workspace</div>
+    </div>
+  </div>
+
+  <div>
+    <h1>Kelola video panjang jadi klip siap tayang.</h1>
+    <p>
+      Satu tempat untuk mengimpor sumber video, memantau antrean pemrosesan, meninjau kandidat
+      klip hasil AI, dan merender potongan 9:16 untuk TikTok, Reels, dan Shorts.
+    </p>
+    <ul class="login-features">
+      {
+        benefits.map((benefit) => (
+          <li>
+            <Icon name="check" size={15} />
+            {benefit}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <p style="font-size: 11px; color: #64748b;">Clipper Studio · dasbor internal</p>
+</section>

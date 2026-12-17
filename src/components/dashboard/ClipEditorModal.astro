@@ -1,0 +1,51 @@
+---
+/**
+ * Clip editor: hook + draft copy (PATCH /clips/:id), review history
+ * (GET /reviews/clip/:id) and review submission (POST /reviews).
+ */
+import Modal from '../ui/Modal.astro';
+import Field from '../ui/Field.astro';
+---
+
+<Modal id="clip-modal" title="Edit klip" titleId="clip-title" closeAction="close-clip">
+  <Field label="Hook / judul klip" forId="clip-hook">
+    <input id="clip-hook" type="text" placeholder="Kalimat pembuka yang bikin berhenti scroll" />
+  </Field>
+
+  <Field
+    label="Draft copy (JSON)"
+    forId="clip-draft"
+    hint="Dikirim ke <code>PATCH /clips/:id</code> sebagai <code>draft_copy_json</code>."
+    class="mt"
+  >
+    <textarea id="clip-draft" rows="6" class="mono"></textarea>
+  </Field>
+
+  <Field label="Riwayat review" class="mt">
+    <div id="clip-reviews" class="list"></div>
+  </Field>
+
+  <div class="review-actions">
+    <button class="btn btn-sm" data-action="clip-approve">Setujui</button>
+    <button class="btn btn-sm" data-action="clip-request-edit">Minta revisi</button>
+    <button class="btn btn-sm" data-variant="danger" data-action="clip-reject">Tolak</button>
+  </div>
+
+  <Fragment slot="footer">
+    <button class="btn" data-action="close-clip">Tutup</button>
+    <button class="btn" data-variant="primary" id="clip-save">Simpan perubahan</button>
+  </Fragment>
+</Modal>
+
+<style>
+  .mt {
+    margin-top: 12px;
+  }
+
+  .review-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+</style>

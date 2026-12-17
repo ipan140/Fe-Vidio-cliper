@@ -1,0 +1,45 @@
+---
+/**
+ * Overlay dialog used by every dashboard CRUD flow.
+ *
+ * The client controller toggles visibility through `data-open="true"` on the
+ * backdrop, matching the CSS in dashboard.css.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  titleId?: string;
+  closeAction: string;
+  class?: string;
+  width?: string;
+}
+
+const { id, title, titleId, closeAction, class: className = '', width } = Astro.props;
+---
+
+<div class="modal-backdrop" id={id} data-open="false">
+  <div
+    class:list={['modal', className]}
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby={titleId ?? `${id}-title`}
+    style={width ? `width: ${width}` : undefined}
+  >
+    <div class="modal-head">
+      <h2 id={titleId ?? `${id}-title`}>{title}</h2>
+      <button class="icon-btn" style="margin-left: auto" data-action={closeAction} aria-label="Tutup">
+        <Icon name="close" />
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <slot />
+    </div>
+
+    <div class="modal-foot">
+      <slot name="footer" />
+    </div>
+  </div>
+</div>

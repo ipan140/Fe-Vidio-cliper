@@ -1,0 +1,22 @@
+---
+/**
+ * Notification bell + popover. Items are rendered by the client controller from
+ * GET /api/v1/notifications.
+ */
+import Icon from '../ui/Icon.astro';
+---
+
+<div class="bell-wrap">
+  <button class="icon-btn" data-action="toggle-notif" aria-label="Notifikasi">
+    <Icon name="bell" />
+  </button>
+  <span class="bell-dot" id="bell-count">0</span>
+
+  <div class="notif-pop" id="notif-pop">
+    <div class="notif-head">
+      <strong>Notifikasi</strong>
+      <button class="btn btn-sm" data-action="mark-all-read">Tandai semua dibaca</button>
+    </div>
+    <div id="notif-list" class="notif-list"></div>
+  </div>
+</div>

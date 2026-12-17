@@ -1,0 +1,238 @@
+/* ---------------------------------------------------------------------------
+   Dashboard add-ons: notifications popover, settings lists, dark-mode tweaks.
+   Split from dashboard.css because the base file is a single design system
+   sheet; keeping the CRUD-heavy settings styles separate makes both easier to
+   scan.
+   --------------------------------------------------------------------------- */
+
+/* --- notifications popover ----------------------------------------------- */
+
+.notif-pop {
+  display: none;
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: min(360px, 92vw);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px -34px rgba(15, 23, 42, 0.6);
+  z-index: 40;
+  overflow: hidden;
+}
+
+.notif-pop[data-open='true'] {
+  display: block;
+}
+
+.notif-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.notif-head .btn {
+  margin-left: auto;
+}
+
+.notif-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.notif-item:hover {
+  background: var(--canvas);
+}
+
+.notif-item[data-unread='true'] {
+  background: #fff7ed;
+}
+
+.notif-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex: none;
+  background: #94a3b8;
+}
+
+.notif-dot[data-type='success'] {
+  background: #16a34a;
+}
+
+.notif-dot[data-type='warning'] {
+  background: #f59e0b;
+}
+
+.notif-dot[data-type='error'] {
+  background: #ef4444;
+}
+
+.notif-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notif-msg {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.notif-time {
+  display: block;
+  font-size: 10px;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+/* --- settings & lists ---------------------------------------------------- */
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 18px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--panel);
+}
+
+.settings-item.is-active {
+  border-color: #fdba74;
+  background: #fff7ed;
+}
+
+.settings-item-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-item-sub {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 2px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+.check input {
+  width: 15px;
+  height: 15px;
+  accent-color: #f97316;
+}
+
+.select-sm {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-family: inherit;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.avatar-lg {
+  width: 52px;
+  height: 52px;
+  font-size: 15px;
+}
+
+.clip-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* --- dark mode corrections ---------------------------------------------- */
+
+.app[data-theme='dark'] .settings-item.is-active,
+.app[data-theme='dark'] .notif-item[data-unread='true'] {
+  background: #1f2937;
+}
+
+.app[data-theme='dark'] table.grid thead th,
+.app[data-theme='dark'] table.grid thead tr.filters th,
+.app[data-theme='dark'] .filter-box input,
+.app[data-theme='dark'] .filter-box select,
+.app[data-theme='dark'] .field input,
+.app[data-theme='dark'] .field select,
+.app[data-theme='dark'] .field textarea {
+  background: #0b1220;
+  color: #e2e8f0;
+  border-color: #1e293b;
+}
+
+.app[data-theme='dark'] .field label,
+.app[data-theme='dark'] .check {
+  color: #cbd5e1;
+}
+
+.app[data-theme='dark'] table.grid tbody td {
+  color: #e2e8f0;
+  border-bottom-color: #1e293b;
+}
+
+.app[data-theme='dark'] table.grid tbody tr:hover td {
+  background: #111c2e;
+}
+
+@media (max-width: 900px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}

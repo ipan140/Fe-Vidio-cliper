@@ -1,0 +1,19 @@
+---
+/**
+ * Backend capability report: filled from GET /health so operators can see why a
+ * pipeline step is queued instead of processed.
+ */
+import Panel from '../../ui/Panel.astro';
+---
+
+<Panel title="Status backend" class="settings-panel">
+  <dl class="kv">
+    <dt>Service</dt><dd id="health-service">–</dd>
+    <dt>Worker async</dt><dd id="health-workers">–</dd>
+    <dt>Cache Redis</dt><dd id="health-cache">–</dd>
+    <dt>ffmpeg</dt><dd id="health-ffmpeg">–</dd>
+    <dt>yt-dlp</dt><dd id="health-ytdlp">–</dd>
+    <dt>Storage root</dt><dd class="mono" id="health-storage">–</dd>
+    <dt>WebSocket</dt><dd id="health-ws">–</dd>
+  </dl>
+</Panel>

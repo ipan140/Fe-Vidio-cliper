@@ -1,0 +1,19 @@
+---
+/**
+ * Rendered clip gallery. Cards are produced by the controller because they embed
+ * per-clip status, hook and action state.
+ */
+import Panel from '../ui/Panel.astro';
+---
+
+<Panel title="Klip terender" icon="list" countId="clips-count" count="0 klip" flush>
+  <select slot="tools" id="filter-clip-status" class="select-sm">
+    <option value="">Semua status</option>
+    <option value="ready">Siap</option>
+    <option value="rendering">Merender</option>
+    <option value="queued">Antrean</option>
+    <option value="failed">Gagal</option>
+  </select>
+
+  <div id="clips-grid" class="clips"></div>
+</Panel>

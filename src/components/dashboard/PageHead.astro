@@ -1,0 +1,41 @@
+---
+/**
+ * Page title block with the shared action buttons (refresh, add video) and the
+ * localized "today" pill.
+ */
+import Icon from '../ui/Icon.astro';
+---
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title" id="page-title">Dashboard</h1>
+    <p class="page-sub" id="page-sub">
+      Ringkasan pustaka video, antrean pemrosesan, dan klip siap review.
+    </p>
+  </div>
+
+  <div class="page-actions">
+    <button class="btn" data-action="refresh">
+      <Icon name="refresh" size={15} />
+      Muat ulang
+    </button>
+    <button class="btn" data-variant="primary" data-action="open-add">
+      <Icon name="plus" size={15} />
+      Tambah video
+    </button>
+    <span class="date-pill">
+      <Icon name="calendar" size={15} />
+      <span id="today-label">…</span>
+    </span>
+  </div>
+</div>
+
+<style>
+  .page-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+</style>

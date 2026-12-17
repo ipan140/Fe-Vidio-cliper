@@ -1,0 +1,70 @@
+---
+/**
+ * Sources table with per-column filters. Rows are rendered by the controller
+ * from GET /api/v1/sources; the filter row is static markup bound by id.
+ */
+import Panel from '../ui/Panel.astro';
+import Icon from '../ui/Icon.astro';
+---
+
+<Panel title="Video dalam workspace" icon="alert" countId="table-count" count="0 video" flush>
+  <div slot="tools">
+    <span class="pill" data-tone="neutral" id="filter-chip" style="display: none"></span>
+    <button class="btn btn-sm" data-action="clear-filters">Reset filter</button>
+  </div>
+
+  <div class="table-scroll">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th>Video</th>
+          <th>Grup</th>
+          <th>Durasi</th>
+          <th>Bahasa</th>
+          <th>Status</th>
+          <th>Ditambahkan</th>
+          <th style="text-align: right">Aksi</th>
+        </tr>
+        <tr class="filters">
+          <th>
+            <div class="filter-box">
+              <Icon name="search" size={13} />
+              <input id="filter-q" type="search" placeholder="Cari judul / URL" />
+            </div>
+          </th>
+          <th>
+            <div class="filter-box">
+              <Icon name="search" size={13} />
+              <input id="filter-group" type="search" placeholder="Grup" />
+            </div>
+          </th>
+          <th></th>
+          <th>
+            <select id="filter-lang">
+              <option value="">Semua</option>
+              <option value="en">en</option>
+              <option value="id">id</option>
+              <option value="ja">ja</option>
+            </select>
+          </th>
+          <th>
+            <select id="filter-status">
+              <option value="">Semua status</option>
+              <option value="queued">Antrean</option>
+              <option value="downloading">Mengunduh</option>
+              <option value="transcribed">Transkrip</option>
+              <option value="failed">Gagal</option>
+            </select>
+          </th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="sources-body">
+        <tr class="skeleton-row">
+          <td colspan="7"><div class="skeleton" style="width: 100%"></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</Panel>

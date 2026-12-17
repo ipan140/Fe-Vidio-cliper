@@ -1,0 +1,60 @@
+---
+/**
+ * Render presets (aspect ratio, duration window, subtitle burn-in) read from
+ * GET /presets/:workspaceId and created via POST /presets.
+ */
+import Panel from '../../ui/Panel.astro';
+import Field from '../../ui/Field.astro';
+
+const aspectRatios = [
+  { value: '9:16', label: '9:16 (TikTok / Reels / Shorts)' },
+  { value: '1:1', label: '1:1 (Feed)' },
+  { value: '4:5', label: '4:5 (Instagram)' },
+  { value: '16:9', label: '16:9 (YouTube)' },
+  { value: '3:4', label: '3:4' },
+  { value: '4:3', label: '4:3' },
+  { value: '21:9', label: '21:9' },
+];
+---
+
+<Panel title="Preset render" countId="preset-count" count="0" class="settings-panel">
+  <div class="settings-grid">
+    <div id="preset-list" class="list"></div>
+
+    <form id="preset-form" class="stack">
+      <Field label="Nama preset" forId="preset-name">
+        <input id="preset-name" type="text" placeholder="TikTok 9:16 30 detik" />
+      </Field>
+
+      <Field label="Rasio aspek" forId="preset-aspect">
+        <select id="preset-aspect">
+          {aspectRatios.map((ratio) => <option value={ratio.value}>{ratio.label}</option>)}
+        </select>
+      </Field>
+
+      <div class="row-2">
+        <Field label="Min (detik)" forId="preset-min">
+          <input id="preset-min" type="number" min="1" value="15" />
+        </Field>
+        <Field label="Maks (detik)" forId="preset-max">
+          <input id="preset-max" type="number" min="2" value="60" />
+        </Field>
+      </div>
+
+      <label class="check"><input id="preset-burn" type="checkbox" checked /> Bakar subtitle ke video</label>
+
+      <button class="btn" data-variant="primary" type="submit">Simpan preset</button>
+    </form>
+  </div>
+</Panel>
+
+<style>
+  .row-2 {
+    display: flex;
+    gap: 10px;
+  }
+
+  .row-2 > :global(*) {
+    flex: 1;
+  }
+</style>

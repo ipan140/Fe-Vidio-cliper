@@ -1,0 +1,10 @@
+---
+/**
+ * Review queue: clips whose status is "ready" wait here for approve/edit/reject.
+ */
+import Panel from '../ui/Panel.astro';
+---
+
+<Panel title="Menunggu review" icon="checkSquare" countId="reviews-count" count="0 klip" flush>
+  <div id="reviews-list" class="clips"></div>
+</Panel>

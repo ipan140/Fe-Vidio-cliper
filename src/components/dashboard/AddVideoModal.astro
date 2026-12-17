@@ -1,0 +1,63 @@
+---
+/**
+ * Add-video dialog: ingest by URL (POST /sources/ingest) or upload a local file
+ * (POST /sources/upload). The active tab is tracked client-side.
+ */
+import Modal from '../ui/Modal.astro';
+import Field from '../ui/Field.astro';
+---
+
+<Modal id="add-modal" title="Tambah video" closeAction="close-add">
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="url">Dari tautan</button>
+    <button role="tab" aria-selected="false" data-tab="file">Unggah berkas</button>
+  </div>
+
+  <div id="tab-url">
+    <Field
+      label="URL video"
+      forId="ingest-url"
+      hint="Mendukung tautan YouTube, TikTok, Instagram, dan situs lain yang dikenali yt-dlp."
+    >
+      <input id="ingest-url" type="url" placeholder="https://www.youtube.com/watch?v=…" />
+    </Field>
+
+    <Field label="Bahasa subtitle" forId="ingest-lang" class="mt">
+      <select id="ingest-lang">
+        <option value="en,id">en,id (otomatis)</option>
+        <option value="id">id</option>
+        <option value="en">en</option>
+        <option value="all">all</option>
+      </select>
+    </Field>
+  </div>
+
+  <div id="tab-file" class="hidden">
+    <Field
+      label="Berkas video (mp4/mov/mkv)"
+      forId="upload-file"
+      hint="Berkas disimpan ke storage backend lalu masuk antrean pencarian klip."
+    >
+      <input id="upload-file" type="file" accept="video/*" />
+    </Field>
+  </div>
+
+  <Fragment slot="footer">
+    <button class="btn" data-action="close-add">Batal</button>
+    <button class="btn" data-variant="primary" id="add-submit">Tambah ke antrean</button>
+  </Fragment>
+</Modal>
+
+<style>
+  .tabs {
+    margin-bottom: 14px;
+  }
+
+  .mt {
+    margin-top: 12px;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>

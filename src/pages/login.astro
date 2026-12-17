@@ -1,0 +1,18 @@
+---
+/**
+ * /login — split auth screen composed from AuthLayout + AuthAside + LoginForm.
+ */
+import AuthLayout from '../layouts/AuthLayout.astro';
+import AuthAside from '../components/auth/AuthAside.astro';
+import LoginForm from '../components/auth/LoginForm.astro';
+---
+
+<AuthLayout title="Masuk · Clipper Studio">
+  <main class="login-wrap">
+    <AuthAside />
+
+    <section class="login-panel">
+      <LoginForm />
+    </section>
+  </main>
+</AuthLayout>

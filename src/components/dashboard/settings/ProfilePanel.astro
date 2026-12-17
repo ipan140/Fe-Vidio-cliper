@@ -1,0 +1,57 @@
+---
+/**
+ * Account profile form: name/password via PATCH /auth/me, avatar via
+ * POST /auth/me/avatar.
+ */
+import Panel from '../../ui/Panel.astro';
+import Field from '../../ui/Field.astro';
+---
+
+<Panel title="Profil pengguna" class="settings-panel">
+  <div class="settings-grid">
+    <form id="profile-form" class="stack">
+      <Field label="Nama lengkap" forId="profile-name">
+        <input id="profile-name" type="text" />
+      </Field>
+      <Field label="Email (tidak bisa diubah)" forId="profile-email">
+        <input id="profile-email" type="email" disabled />
+      </Field>
+      <Field
+        label="Kata sandi baru (opsional)"
+        forId="profile-password"
+        hint="Biarkan kosong jika kata sandi tidak diubah."
+      >
+        <input id="profile-password" type="password" placeholder="••••••••" />
+      </Field>
+      <button class="btn" data-variant="primary" type="submit">Simpan profil</button>
+    </form>
+
+    <div class="stack">
+      <Field label="Foto profil" hint="Disimpan backend dan disajikan dari <code>/avatars</code>.">
+        <div class="avatar-row">
+          <div class="avatar avatar-lg" id="settings-avatar">–</div>
+          <div class="stack" style="gap: 8px">
+            <input id="avatar-file" type="file" accept="image/*" />
+            <button class="btn btn-sm" data-action="upload-avatar">Unggah foto</button>
+          </div>
+        </div>
+      </Field>
+
+      <Field label="Akun">
+        <dl class="kv">
+          <dt>ID pengguna</dt><dd class="mono" id="settings-user-id">–</dd>
+          <dt>Peran</dt><dd id="settings-role">–</dd>
+          <dt>Dibuat</dt><dd id="settings-created">–</dd>
+        </dl>
+      </Field>
+    </div>
+  </div>
+</Panel>
+
+<style>
+  .avatar-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+/**
+ * Summary tile. The eight tiles are server-rendered; the client controller only
+ * overwrites `.stat-value` text (via `data-stat`), so the layout never re-renders
+ * as data arrives.
+ */
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  /** Value passed to `data-key`; also drives which list the tile jumps to. */
+  statKey: string;
+  /** Unique identifier for the value node (defaults to statKey). */
+  statId?: string;
+  label: string;
+  icon: string;
+  accent: string;
+  bg: string;
+  ink: string;
+  filterable?: boolean;
+  value?: number;
+}
+
+const {
+  statKey,
+  statId,
+  label,
+  icon,
+  accent,
+  bg,
+  ink,
+  filterable = false,
+  value = 0,
+} = Astro.props;
+---
+
+<button
+  class="stat"
+  data-action="stat"
+  data-key={statKey}
+  data-filter={filterable ? 'status' : ''}
+  style={`--stat-bg:${bg};--stat-line:${bg};--stat-accent:${accent};--stat-ink:${ink};cursor:${
+    filterable || statKey ? 'pointer' : 'default'
+  }`}
+>
+  <span class="stat-top">
+    <span class="stat-label">{label}</span>
+    <span class="stat-icon"><Icon name={icon} size={13} /></span>
+  </span>
+  <span class="stat-value" data-stat={statId ?? statKey}>{value}</span>
+  <span class="stat-foot">
+    Lihat detail
+    <Icon name="arrowRight" size={12} />
+  </span>
+</button>

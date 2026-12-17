@@ -1,0 +1,30 @@
+---
+/**
+ * Video groups table. Rows come from GET /api/v1/sources/groups; the toolbar
+ * opens the batch-ingest dialog.
+ */
+import Panel from '../ui/Panel.astro';
+---
+
+<Panel title="Grup video" icon="folder" countId="groups-count" count="0 grup" flush>
+  <button slot="tools" class="btn btn-sm" data-action="open-batch">Impor massal (grup)</button>
+
+  <div class="table-scroll">
+    <table class="grid" style="min-width: 760px">
+      <thead>
+        <tr>
+          <th>Nama grup</th>
+          <th>Jumlah video</th>
+          <th>Status</th>
+          <th>Dibuat</th>
+          <th style="text-align: right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="groups-body">
+        <tr class="skeleton-row">
+          <td colspan="5"><div class="skeleton" style="width: 100%"></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</Panel>

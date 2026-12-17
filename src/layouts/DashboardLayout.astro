@@ -1,0 +1,38 @@
+---
+/**
+ * Shell for authenticated app pages: fonts, dashboard stylesheet, theme
+ * bootstrap and the shared `<body>` wrapper. Page-specific chrome (sidebar,
+ * top bar) is composed by the page so marketing pages stay untouched.
+ */
+import '../styles/dashboard.css';
+import '../styles/dashboard-parts.css';
+import '@fontsource-variable/inter';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      // Same key the marketing site uses, so the preference carries over.
+      const stored = localStorage.getItem('despega-theme');
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = stored ?? (prefersDark ? 'dark' : 'light');
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
