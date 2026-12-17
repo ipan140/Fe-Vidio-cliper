@@ -764,6 +764,10 @@ function renderPresets() {
             <div class="settings-item-sub">${esc(preset.aspect_ratio)} · ${preset.min_sec}–${preset.max_sec}s ·
               ${preset.burn_sub ? 'subtitle dibakar' : 'subtitle terpisah'}</div>
           </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="btn btn-sm" data-action="edit-preset" data-id="${esc(preset.id)}" data-name="${esc(preset.name)}">Edit</button>
+            <button class="btn btn-sm" data-variant="danger" data-action="delete-preset" data-id="${esc(preset.id)}">Hapus</button>
+          </div>
         </div>`,
         )
         .join('')
@@ -781,7 +785,11 @@ function renderStyleRules() {
             <div class="settings-item-title">${esc(rule.rule_name)}</div>
             <div class="settings-item-sub">${esc(rule.prompt)}</div>
           </div>
-          ${rule.is_active ? '<span class="pill" data-tone="ready">Aktif</span>' : ''}
+          <div style="display:flex;gap:6px;align-items:center">
+            ${rule.is_active ? '<span class="pill" data-tone="ready">Aktif</span>' : ''}
+            <button class="btn btn-sm" data-action="edit-style" data-id="${esc(rule.id)}" data-name="${esc(rule.rule_name)}">Edit</button>
+            <button class="btn btn-sm" data-variant="danger" data-action="delete-style" data-id="${esc(rule.id)}">Hapus</button>
+          </div>
         </div>`,
         )
         .join('')
@@ -1582,6 +1590,80 @@ async function handleAction(target: HTMLElement) {
           await refresh();
         } catch (err) {
           toast(err instanceof Error ? err.message : 'Gagal menghapus workspace', 'error');
+        }
+      }
+      return;
+    case 'edit-preset':
+      if (target.dataset.id) {
+        const nextName = prompt('Nama preset baru:', target.dataset.name || '');
+        if (nextName && nextName.trim()) {
+          try {
+            const res = await fetch(`${API_BASE}/api/v1/presets/${target.dataset.id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${getSession()?.token || ''}`,
+              },
+              body: JSON.stringify({ name: nextName.trim() }),
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            toast('Preset diperbarui', 'success');
+            await loadSettingsLists();
+          } catch (err) {
+            toast(err instanceof Error ? err.message : 'Gagal mengubah preset', 'error');
+          }
+        }
+      }
+      return;
+    case 'delete-preset':
+      if (target.dataset.id) {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/presets/${target.dataset.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${getSession()?.token || ''}` },
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          toast('Preset dihapus', 'success');
+          await loadSettingsLists();
+        } catch (err) {
+          toast(err instanceof Error ? err.message : 'Gagal menghapus preset', 'error');
+        }
+      }
+      return;
+    case 'edit-style':
+      if (target.dataset.id) {
+        const nextName = prompt('Nama aturan baru:', target.dataset.name || '');
+        if (nextName && nextName.trim()) {
+          try {
+            const res = await fetch(`${API_BASE}/api/v1/style-rules/${target.dataset.id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${getSession()?.token || ''}`,
+              },
+              body: JSON.stringify({ rule_name: nextName.trim() }),
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            toast('Aturan gaya diperbarui', 'success');
+            await loadSettingsLists();
+          } catch (err) {
+            toast(err instanceof Error ? err.message : 'Gagal mengubah aturan gaya', 'error');
+          }
+        }
+      }
+      return;
+    case 'delete-style':
+      if (target.dataset.id) {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/style-rules/${target.dataset.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${getSession()?.token || ''}` },
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          toast('Aturan gaya dihapus', 'success');
+          await loadSettingsLists();
+        } catch (err) {
+          toast(err instanceof Error ? err.message : 'Gagal menghapus aturan gaya', 'error');
         }
       }
       return;
