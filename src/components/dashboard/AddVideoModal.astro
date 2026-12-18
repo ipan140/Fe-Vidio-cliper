@@ -24,13 +24,33 @@ import Field from '../ui/Field.astro';
 
     <Field label="Bahasa subtitle" forId="ingest-lang" class="mt">
       <select id="ingest-lang">
-        <option value="en,id">en,id (otomatis)</option>
-        <option value="id">id</option>
-        <option value="en">en</option>
-        <option value="all">all</option>
+        <option value="id" selected>id — Indonesia</option>
+        <option value="en">en — Inggris</option>
+        <option value="ja">ja — Jepang</option>
+        <option value="ko">ko — Korea</option>
+        <option value="all">all — Semua Bahasa</option>
       </select>
     </Field>
+    <Field label="Jumlah klip" forId="ingest-clip-count" hint="Jumlah momen terbaik yang dipilih AI (bebas, default 3)." class="mt">
+      <input id="ingest-clip-count" type="number" min="1" value="3" />
+    </Field>
   </div>
+
+  <script is:inline>
+    (async function(){
+      let token = '';
+      for (let i = 0; i < localStorage.length; i++) {
+        try { const v = JSON.parse(localStorage.getItem(localStorage.key(i)) || '{}'); if (v && v.token) { token = v.token; break; } } catch {}
+      }
+      if (!token) return;
+      const res = await fetch('http://127.0.0.1:8080/api/v1/languages', { headers: { Authorization: 'Bearer ' + token } });
+      const json = await res.json();
+      const sel = document.getElementById('ingest-lang');
+      if (sel && Array.isArray(json.data) && json.data.length) {
+        sel.innerHTML = json.data.map((l) => `<option value="${l.code}">${l.code} — ${l.label}</option>`).join('');
+      }
+    })();
+  </script>
 
   <div id="tab-file" class="hidden">
     <Field

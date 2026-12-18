@@ -73,8 +73,12 @@ import ToastHost from '../components/dashboard/ToastHost.astro';
           <div class="settings-item" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:10px">
             <div><strong>${l.code}</strong> — <span style="opacity:.8">${l.label}</span></div>
             <div style="display:flex;gap:6px">
-              <button class="btn btn-sm" onclick="window.editLang('${l.id}','${l.code}','${l.label}')">Edit</button>
-              <button class="btn btn-sm" data-variant="danger" onclick="window.delLang('${l.id}')">Hapus</button>
+              <button class="btn btn-sm" title="Edit" aria-label="Edit" onclick="window.editLang('${l.id}','${l.code}','${l.label}')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+              <button class="btn btn-sm" title="Hapus" aria-label="Hapus" data-variant="danger" onclick="window.delLang('${l.id}')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+              </button>
             </div>
           </div>`).join('') || '<div style="opacity:.6">Belum ada bahasa.</div>';
       };
@@ -91,15 +95,30 @@ import ToastHost from '../components/dashboard/ToastHost.astro';
         window.loadLangs();
       };
       window.editLang = async (id, c, l) => {
-        const code = prompt('Kode bahasa:', c); if (!code) return;
-        const label = prompt('Label bahasa:', l); if (!label) return;
+        const res = window.Swal ? await window.Swal.fire({
+          title: 'Edit Bahasa Subtitle',
+          html: `<input id="sw-code" class="swal2-input" value="${c}" placeholder="Kode"><input id="sw-label" class="swal2-input" value="${l}" placeholder="Label">`,
+          showCancelButton: true,
+          confirmButtonColor: '#c2410c',
+          confirmButtonText: 'Simpan',
+          cancelButtonText: 'Batal',
+          preConfirm: () => ({
+            code: document.getElementById('sw-code').value.trim(),
+            label: document.getElementById('sw-label').value.trim(),
+          })
+        }) : null;
+        if (!res || !res.isConfirmed || !res.value.code || !res.value.label) return;
         await fetch('http://127.0.0.1:8080/api/v1/languages/' + id, {
           method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
-          body: JSON.stringify({ code, label })
+          body: JSON.stringify(res.value)
         });
         window.loadLangs();
       };
       window.delLang = async (id) => {
+        if (window.Swal) {
+          const r = await window.Swal.fire({ title: 'Hapus bahasa ini?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#c2410c', confirmButtonText: 'Ya, hapus', cancelButtonText: 'Batal' });
+          if (!r.isConfirmed) return;
+        }
         await fetch('http://127.0.0.1:8080/api/v1/languages/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + getToken() } });
         window.loadLangs();
       };

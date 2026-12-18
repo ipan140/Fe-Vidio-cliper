@@ -17,16 +17,29 @@ import NotificationPopover from '../dashboard/NotificationPopover.astro';
   <div class="topbar-spacer"></div>
 
   <button class="icon-btn" data-action="toggle-theme" aria-label="Ganti tema">
-    <Icon name="moon" />
+    <svg class="theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    <svg class="theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </button>
 
   <NotificationPopover />
 
-  <div class="topbar-user">
-    <div class="avatar" id="user-avatar">–</div>
-    <div class="who">
-      <div class="hello">Hai,</div>
-      <div class="name" id="user-name">MEMUAT…</div>
+  <div style="position:relative" id="user-menu-wrap">
+    <button type="button" class="topbar-user" onclick="document.getElementById('user-dropdown').classList.toggle('hidden')" style="background:none;border:none;cursor:pointer;text-align:left">
+      <div class="avatar" id="user-avatar">–</div>
+      <div class="who">
+        <div class="hello">Hai,</div>
+        <div class="name" id="user-name">MEMUAT…</div>
+      </div>
+    </button>
+    <div id="user-dropdown" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);width:220px;background:var(--paper-raised);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow-card);padding:6px;z-index:50">
+      <button type="button" data-view="settings" onclick="document.getElementById('user-dropdown').classList.add('hidden')" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:none;background:none;color:var(--ink);cursor:pointer;border-radius:8px;font-size:13.5px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profil Saya</span>
+      </button>
+      <button type="button" onclick="document.getElementById('user-dropdown').classList.add('hidden');if(window.Swal){window.Swal.fire({title:'Keluar dari dasbor?',text:'Sesi Anda akan diakhiri.',icon:'warning',showCancelButton:true,confirmButtonColor:'#c2410c',confirmButtonText:'Ya, keluar',cancelButtonText:'Batal'}).then((r)=>{if(r.isConfirmed){localStorage.clear();location.replace('/login');}});}else{localStorage.clear();location.replace('/login');}" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:none;background:none;color:var(--ink);cursor:pointer;border-radius:8px;font-size:13.5px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        <span>Sign out</span>
+      </button>
     </div>
   </div>
 </header>

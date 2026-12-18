@@ -1,3 +1,5 @@
+import Swal from 'sweetalert2';
+(window as unknown as { Swal?: typeof Swal }).Swal = Swal;
 /**
  * Client-side controller for /dashboard.
  *
@@ -125,12 +127,48 @@ const displayTitle = (source: VideoSource) =>
   source.title?.trim() || hostOf(source.source_url) || 'Video tanpa judul';
 
 function toast(message: string, kind: 'info' | 'success' | 'error' = 'info') {
+  void Swal.fire({
+    toast: true,
+    position: 'bottom-end',
+    icon: kind,
+    title: message,
+    showConfirmButton: false,
+    timer: 3000,
+    timerProgressBar: true,
+  });
+  return;
   const node = document.createElement('div');
   node.className = 'toast';
   node.dataset.kind = kind;
   node.textContent = message;
   $('toasts').appendChild(node);
   setTimeout(() => node.remove(), 4200);
+}
+
+async function swalConfirm(title: string, text = 'Tindakan ini tidak bisa dibatalkan.'): Promise<boolean> {
+  const res = await Swal.fire({
+    title,
+    text,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#c2410c',
+    confirmButtonText: 'Ya, lanjutkan',
+    cancelButtonText: 'Batal',
+  });
+  return Boolean(res.isConfirmed);
+}
+
+async function swalPrompt(title: string, defaultValue = ''): Promise<string | null> {
+  const res = await Swal.fire({
+    title,
+    input: 'text',
+    inputValue: defaultValue,
+    showCancelButton: true,
+    confirmButtonColor: '#c2410c',
+    confirmButtonText: 'Simpan',
+    cancelButtonText: 'Batal',
+  });
+  return res.isConfirmed ? String(res.value ?? '') : null;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -481,7 +519,21 @@ function renderSourcesTable() {
           <td>${source.group_name ? esc(source.group_name) : '<span style="color:#94a3b8">–</span>'}</td>
           <td>${fmtDuration(source.duration_sec)}</td>
           <td class="mono">${esc(source.sub_lang || '–')}</td>
-          <td>${pill(source.status)}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${pill(source.status)}
+              ${
+                source.status === 'queued' || source.status === 'downloading'
+                  ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--accent)">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                      <strong>${source.status === 'queued' ? '20%' : '40%'}</strong>
+                    </span>`
+                  : source.status === 'transcribed'
+                    ? `<span style="font-size:11.5px;color:var(--ink-soft);font-weight:600">60%</span>`
+                    : ''
+              }
+            </div>
+          </td>
           <td>
             <span style="display:block">${fmtDate(source.created_at)}</span>
             <span style="font-size:10.5px;color:#94a3b8">${fmtRelative(source.created_at)}</span>
@@ -614,7 +666,26 @@ function renderDrawer(source: VideoSource, clips: RenderedClip[]) {
       <h3>Ringkasan</h3>
       ${''}
       <dl class="kv">
-        <dt>Status</dt><dd>${pill(source.status)}</dd>
+        <dt>Status</dt>
+        <dd style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          ${pill(source.status)}
+          ${
+            source.status === 'queued' || source.status === 'downloading'
+              ? `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                  <strong>${source.status === 'queued' ? '20%' : '40%'}</strong>
+                </span>
+                <div style="width:100%;height:6px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:4px">
+                  <div style="width:${source.status === 'queued' ? '20%' : '40%'};height:100%;background:var(--accent);transition:width .3s ease"></div>
+                </div>`
+              : source.status === 'transcribed'
+                ? `<span style="font-size:12px;color:var(--ink-soft);font-weight:600">60% · Siap Render</span>
+                   <div style="width:100%;height:6px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:4px">
+                     <div style="width:60%;height:100%;background:var(--accent)"></div>
+                   </div>`
+                : ''
+          }
+        </dd>
         <dt>Durasi</dt><dd>${fmtDuration(source.duration_sec)}</dd>
         <dt>Bahasa subtitle</dt><dd class="mono">${esc(source.sub_lang || '–')}</dd>
         <dt>Grup</dt><dd>${source.group_name ? esc(source.group_name) : '–'}</dd>
@@ -664,7 +735,15 @@ function draftHookOf(clip: RenderedClip): string {
 
 function renderClips() {
   const grid = $('clips-grid');
-  const clips = state.clips.filter((clip) => !state.clipFilter || clip.status === state.clipFilter);
+  const clips = state.clips.filter((clip) => {
+    if (!state.clipFilter) return true;
+    if (state.clipFilter.startsWith('review:')) {
+      const target = state.clipFilter.slice(7);
+      const dec = localStorage.getItem('clip_review_' + clip.id) || 'pending';
+      return dec === target;
+    }
+    return clip.status === state.clipFilter;
+  });
   $('clips-count').textContent = `${clips.length} klip`;
 
   if (!clips.length) {
@@ -679,7 +758,14 @@ function renderClips() {
     .map(
       (clip) => `
       <article class="clip-card">
-        <div class="clip-thumb">
+        <div class="clip-thumb" style="position:relative">
+          ${(() => {
+            const dec = localStorage.getItem('clip_review_' + clip.id);
+            if (dec === 'approve') return '<span style="position:absolute;top:8px;left:8px;background:#16a34a;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;z-index:2">✓ Disetujui</span>';
+            if (dec === 'reject') return '<span style="position:absolute;top:8px;left:8px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;z-index:2">✕ Ditolak</span>';
+            if (dec === 'edit') return '<span style="position:absolute;top:8px;left:8px;background:#d97706;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;z-index:2">✎ Revisi</span>';
+            return '<span style="position:absolute;top:8px;left:8px;background:rgba(15,23,42,.75);color:#e2e8f0;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:99px;z-index:2">Menunggu Review</span>';
+          })()}
           ${
             (clip as unknown as { thumbnail_url?: string }).thumbnail_url
               ? `<img src="${API_BASE}${esc((clip as unknown as { thumbnail_url?: string }).thumbnail_url || '')}" alt="Thumbnail" style="width:100%;height:100%;object-fit:cover;border-radius:10px" />`
@@ -692,20 +778,20 @@ function renderClips() {
           <div style="display:flex;align-items:center;gap:8px">${pill(clip.status)}
             <button class="btn btn-sm" style="margin-left:auto" data-action="detail" data-id="${esc(clip.source_id)}">Sumber</button>
           </div>
-          <div class="clip-actions">
-            <button class="btn btn-sm" data-action="play" data-clip="${esc(clip.id)}" ${
+          <div class="clip-actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+            <button class="btn btn-sm" title="Putar" style="background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);display:inline-flex;align-items:center;gap:4px" data-action="play" data-clip="${esc(clip.id)}" ${
               clip.status === 'ready' ? '' : 'disabled'
-            }>Putar</button>
-            <button class="btn btn-sm" data-action="edit-clip" data-clip="${esc(clip.id)}">Edit</button>
-            <button class="btn btn-sm" data-action="srt" data-clip="${esc(clip.id)}" ${
+            }><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>Putar</button>
+            <button class="btn btn-sm" title="Edit" aria-label="Edit" data-action="edit-clip" data-clip="${esc(clip.id)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+            <button class="btn btn-sm" title="Unduh SRT" data-action="srt" data-clip="${esc(clip.id)}" ${
               clip.srt_path ? '' : 'disabled'
             }>SRT</button>
-            <button class="btn btn-sm" data-action="approve" data-clip="${esc(clip.id)}" ${
+            <button class="btn btn-sm" title="Setujui" style="color:#15803d;border-color:#bbf7d0;background:#f0fdf4;display:inline-flex;align-items:center;gap:4px" data-action="approve" data-clip="${esc(clip.id)}" ${
               clip.status === 'ready' ? '' : 'disabled'
-            }>Setujui</button>
-            <button class="btn btn-sm" data-variant="danger" data-action="reject" data-clip="${esc(clip.id)}" ${
+            }><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Setujui</button>
+            <button class="btn btn-sm" title="Tolak" data-variant="danger" style="display:inline-flex;align-items:center;gap:4px" data-action="reject" data-clip="${esc(clip.id)}" ${
               clip.status === 'ready' ? '' : 'disabled'
-            }>Tolak</button>
+            }><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Tolak</button>
           </div>
         </div>
       </article>`,
@@ -730,7 +816,14 @@ function renderReviews() {
     .map(
       (clip) => `
       <article class="clip-card">
-        <div class="clip-thumb">
+        <div class="clip-thumb" style="position:relative">
+          ${(() => {
+            const dec = localStorage.getItem('clip_review_' + clip.id);
+            if (dec === 'approve') return '<span style="position:absolute;top:8px;left:8px;background:#16a34a;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;z-index:2">✓ Disetujui</span>';
+            if (dec === 'reject') return '<span style="position:absolute;top:8px;left:8px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;z-index:2">✕ Ditolak</span>';
+            if (dec === 'edit') return '<span style="position:absolute;top:8px;left:8px;background:#d97706;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;z-index:2">✎ Revisi</span>';
+            return '<span style="position:absolute;top:8px;left:8px;background:rgba(15,23,42,.75);color:#e2e8f0;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:99px;z-index:2">Menunggu Review</span>';
+          })()}
           ${
             (clip as unknown as { thumbnail_url?: string }).thumbnail_url
               ? `<img src="${API_BASE}${esc((clip as unknown as { thumbnail_url?: string }).thumbnail_url || '')}" alt="Thumbnail" style="width:100%;height:100%;object-fit:cover;border-radius:10px" />`
@@ -1102,7 +1195,21 @@ async function downloadClip(clipId: string, kind: 'video' | 'srt') {
 
 async function actionDelete(sourceId: string) {
   const source = state.sources.find((item) => item.id === sourceId);
-  if (!confirm(`Hapus "${source ? displayTitle(source) : 'video ini'}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+  const swal = (window as unknown as { Swal?: { fire: (o: Record<string, unknown>) => Promise<{ isConfirmed: boolean }> } }).Swal;
+  if (swal) {
+    const res = await swal.fire({
+      title: `Hapus "${source ? displayTitle(source) : 'video ini'}"?`,
+      text: 'Tindakan ini tidak bisa dibatalkan.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#c2410c',
+      confirmButtonText: 'Ya, hapus',
+      cancelButtonText: 'Batal',
+    });
+    if (!res.isConfirmed) return;
+  } else if (!confirm(`Hapus "${source ? displayTitle(source) : 'video ini'}"? Tindakan ini tidak bisa dibatalkan.`)) {
+    return;
+  }
   try {
     await api.deleteSource(sourceId);
     toast('Video dihapus.', 'success');
@@ -1125,7 +1232,7 @@ async function actionRetry(sourceId: string) {
 
 async function actionRename(sourceId: string) {
   const source = state.sources.find((item) => item.id === sourceId);
-  const next = prompt('Judul baru untuk video ini:', source?.title ?? '');
+  const next = await swalPrompt('Judul baru untuk video ini:', source?.title ?? '');
   if (next === null) return;
   try {
     await api.updateSource(sourceId, { title: next.trim() });
@@ -1139,6 +1246,7 @@ async function actionRename(sourceId: string) {
 async function actionReview(clipId: string, decision: 'approve' | 'edit' | 'reject', feedback = '') {
   try {
     await api.submitReview(clipId, decision, feedback);
+    localStorage.setItem('clip_review_' + clipId, decision);
     toast(
       decision === 'approve' ? 'Klip disetujui.' : decision === 'reject' ? 'Klip ditolak.' : 'Revisi diminta.',
       'success',
@@ -1171,7 +1279,7 @@ async function actionGroupOpen(groupId: string) {
 
 async function actionGroupRename(groupId: string) {
   const group = state.groups.find((item) => item.id === groupId);
-  const next = prompt('Nama grup baru:', group?.name ?? '');
+  const next = await swalPrompt('Nama grup baru:', group?.name ?? '');
   if (next === null) return;
   try {
     await api.updateGroup(groupId, { name: next.trim() });
@@ -1183,7 +1291,7 @@ async function actionGroupRename(groupId: string) {
 }
 
 async function actionGroupDelete(groupId: string) {
-  if (!confirm('Hapus grup ini beserta daftar videonya dari dasbor?')) return;
+  if (!(await swalConfirm('Hapus grup ini beserta daftar videonya dari dasbor?'))) return;
   try {
     await api.deleteGroup(groupId);
     toast('Grup dihapus.', 'success');
@@ -1593,7 +1701,7 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'clip-request-edit':
       if (state.editingClipId) {
-        const feedback = prompt('Catatan revisi untuk klip ini:', '');
+        const feedback = await swalPrompt('Catatan revisi untuk klip ini:', '');
         if (feedback === null) return;
         await actionReview(state.editingClipId, 'edit', feedback);
       }
@@ -1612,7 +1720,7 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'edit-workspace':
       if (target.dataset.id) {
-        const nextName = prompt('Nama workspace baru:', target.dataset.name || '');
+        const nextName = await swalPrompt('Nama workspace baru:', target.dataset.name || '');
         if (nextName && nextName.trim()) {
           try {
             const res = await fetch(`${API_BASE}/api/v1/workspaces/${target.dataset.id}`, {
@@ -1653,18 +1761,46 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'edit-preset':
       if (target.dataset.id) {
-        const nextName = prompt('Nama preset baru:', target.dataset.name || '');
-        if (nextName && nextName.trim()) {
+        const p = state.presets.find((x) => x.id === target.dataset.id);
+        const res = await Swal.fire({
+          title: 'Edit Preset Render',
+          html: `
+            <div style="display:grid;gap:10px;text-align:left;font-size:13px">
+              <label>Nama preset<input id="sw-p-name" class="swal2-input" style="margin:4px 0 0;width:100%" value="${esc(p?.name || '')}"></label>
+              <label>Rasio aspek<select id="sw-p-ratio" class="swal2-input" style="margin:4px 0 0;width:100%">
+                ${['9:16', '16:9', '1:1', '4:5', '3:4', '4:3', '21:9']
+                  .map((r) => `<option value="${r}" ${p?.aspect_ratio === r ? 'selected' : ''}>${r}</option>`)
+                  .join('')}
+              </select></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <label>Min (detik)<input id="sw-p-min" type="number" class="swal2-input" style="margin:4px 0 0;width:100%" value="${p?.min_sec ?? 15}"></label>
+                <label>Maks (detik)<input id="sw-p-max" type="number" class="swal2-input" style="margin:4px 0 0;width:100%" value="${p?.max_sec ?? 60}"></label>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;margin-top:4px"><input id="sw-p-burn" type="checkbox" ${p?.burn_sub ? 'checked' : ''}> Bakar subtitle ke video</label>
+            </div>`,
+          showCancelButton: true,
+          confirmButtonColor: '#c2410c',
+          confirmButtonText: 'Simpan',
+          cancelButtonText: 'Batal',
+          preConfirm: () => ({
+            name: (document.getElementById('sw-p-name') as HTMLInputElement).value.trim(),
+            aspect_ratio: (document.getElementById('sw-p-ratio') as HTMLSelectElement).value,
+            min_sec: Number((document.getElementById('sw-p-min') as HTMLInputElement).value),
+            max_sec: Number((document.getElementById('sw-p-max') as HTMLInputElement).value),
+            burn_sub: (document.getElementById('sw-p-burn') as HTMLInputElement).checked,
+          }),
+        });
+        if (res.isConfirmed && res.value?.name) {
           try {
-            const res = await fetch(`${API_BASE}/api/v1/presets/${target.dataset.id}`, {
+            const resp = await fetch(`${API_BASE}/api/v1/presets/${target.dataset.id}`, {
               method: 'PATCH',
               headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${getSession()?.token || ''}`,
               },
-              body: JSON.stringify({ name: nextName.trim() }),
+              body: JSON.stringify(res.value),
             });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             toast('Preset diperbarui', 'success');
             await loadSettingsLists();
           } catch (err) {
@@ -1690,18 +1826,34 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'edit-style':
       if (target.dataset.id) {
-        const nextName = prompt('Nama aturan baru:', target.dataset.name || '');
-        if (nextName && nextName.trim()) {
+        const r = state.styleRules.find((x) => x.id === target.dataset.id);
+        const res = await Swal.fire({
+          title: 'Edit Aturan Gaya',
+          html: `
+            <div style="display:grid;gap:10px;text-align:left;font-size:13px">
+              <label>Nama aturan<input id="sw-s-name" class="swal2-input" style="margin:4px 0 0;width:100%" value="${esc(r?.rule_name || '')}"></label>
+              <label>Prompt<textarea id="sw-s-prompt" class="swal2-textarea" style="margin:4px 0 0;width:100%;height:110px">${esc(r?.prompt || '')}</textarea></label>
+            </div>`,
+          showCancelButton: true,
+          confirmButtonColor: '#c2410c',
+          confirmButtonText: 'Simpan',
+          cancelButtonText: 'Batal',
+          preConfirm: () => ({
+            rule_name: (document.getElementById('sw-s-name') as HTMLInputElement).value.trim(),
+            prompt: (document.getElementById('sw-s-prompt') as HTMLTextAreaElement).value.trim(),
+          }),
+        });
+        if (res.isConfirmed && res.value?.rule_name) {
           try {
-            const res = await fetch(`${API_BASE}/api/v1/style-rules/${target.dataset.id}`, {
+            const resp = await fetch(`${API_BASE}/api/v1/style-rules/${target.dataset.id}`, {
               method: 'PATCH',
               headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${getSession()?.token || ''}`,
               },
-              body: JSON.stringify({ rule_name: nextName.trim() }),
+              body: JSON.stringify(res.value),
             });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             toast('Aturan gaya diperbarui', 'success');
             await loadSettingsLists();
           } catch (err) {
@@ -1729,7 +1881,7 @@ async function handleAction(target: HTMLElement) {
       await submitAvatar();
       return;
     case 'logout':
-      if (confirm('Keluar dari dasbor?')) {
+      if (await swalConfirm('Keluar dari dasbor?', 'Sesi Anda akan diakhiri.')) {
         clearSession();
         location.replace('/login');
       }
@@ -1766,7 +1918,18 @@ async function submitAdd() {
         toast('URL video wajib diisi.', 'error');
         return;
       }
-      const source = await api.ingest(url, lang);
+      const clipCount = Number((document.getElementById('ingest-clip-count') as HTMLInputElement)?.value || 3);
+      const res = await fetch(`${API_BASE}/api/v1/sources/ingest`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getSession()?.token || ''}`,
+          'X-Workspace-ID': getSession()?.workspaceId || '',
+        },
+        body: JSON.stringify({ url, sub_lang: lang, clip_count: clipCount }),
+      });
+      const json = await res.json();
+      const source = json.data;
       toast(`Video dimasukkan ke antrean: ${hostOf(source.source_url)}`, 'success');
       ($('ingest-url') as HTMLInputElement).value = '';
     }

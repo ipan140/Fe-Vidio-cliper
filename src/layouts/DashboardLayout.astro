@@ -66,7 +66,8 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
         color: var(--ink);
       }
       .sidebar > div:last-child,
-      .sidebar .nav-label:not(:first-of-type) {
+      .sidebar .nav-label:not(:first-of-type),
+      .sidebar [data-action="logout"] {
         display: none !important;
       }
       .main h1,
@@ -147,6 +148,23 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
       .panel {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+      }
+      button svg {
+        pointer-events: none;
+      }
+      [data-action="toggle-theme"] .theme-sun {
+        display: none !important;
+      }
+      html[data-theme="dark"] [data-action="toggle-theme"] .theme-sun {
+        display: block !important;
+      }
+      html[data-theme="dark"] [data-action="toggle-theme"] .theme-moon {
+        display: none !important;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
       @media (max-width: 768px) {
         .main {

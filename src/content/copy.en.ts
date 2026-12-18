@@ -4,45 +4,45 @@ import type { IconName } from '../lib/icons';
 const FEATURE_ITEMS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'globe',
-    title: 'Two languages, one deploy',
-    body: 'Translated routes and metadata, not a language cookie bolted onto an English site.',
-  },
-  {
-    icon: 'shield',
-    title: 'Copy that cannot drift',
-    body: 'Miss a Spanish string and the build fails. Your second language stays complete.',
+    title: 'Multi-language subtitles',
+    body: 'Extract and slice .srt subtitles in Indonesian, English, Japanese, Korean, or all available tracks.',
   },
   {
     icon: 'bolt',
-    title: 'Fast by construction',
-    body: 'Static output, self-hosted fonts, no framework runtime shipped to the browser.',
-  },
-  {
-    icon: 'inbox',
-    title: 'Signup that works',
-    body: 'A real capture form wired for the provider you already use, working with JavaScript off.',
+    title: 'AI Moment Detection',
+    body: 'Connect Gemini, OpenAI, DeepSeek, Zephrouter, or Ollama to pick the best viral moments automatically.',
   },
   {
     icon: 'palette',
-    title: 'Rebrand in one file',
-    body: 'Colors and type live in a single stylesheet. Change them without touching a component.',
+    title: 'CapCut-ready Aspect Ratios',
+    body: 'Render clips in 9:16, 16:9, 1:1, 4:5, 3:4, 4:3, or 21:9 with custom thumbnails and hooks.',
+  },
+  {
+    icon: 'inbox',
+    title: '4 Platform Drafts',
+    body: 'Every clip comes with ready-to-edit drafts for TikTok script, IG carousel, X thread, and LinkedIn.',
+  },
+  {
+    icon: 'shield',
+    title: 'Human-in-the-loop Review',
+    body: 'Nothing is auto-published. Approve, request edits, or reject clips—and the AI learns from your feedback.',
   },
   {
     icon: 'search',
-    title: 'Found on both sides',
-    body: 'Canonical URLs, hreflang alternates, sitemap, and robots.txt from your domain.',
+    title: 'Batch & Group Ingest',
+    body: 'Import a single YouTube link, upload local video files, or batch-ingest entire campaigns in one group.',
   },
 ];
 
 export const COPY_EN = {
   meta: {
-    title: 'Despega — ship your SaaS in two languages',
+    title: 'Clipper Studio — AI Video Clipping & Content Repurposing',
     description:
-      'A conversion-focused landing page for SaaS products, bilingual out of the box.',
+      'Turn long-form YouTube videos into vertical 9:16 clips with .srt subtitles and 4 platform text drafts.',
   },
   demoBanner: {
-    body: 'Template demo. Despega isn’t a real product.',
-    cta: 'Bravely Templates',
+    body: 'Clipper Studio · AI Video Repurposing Workspace.',
+    cta: 'Open Dashboard',
   },
   nav: {
     features: 'Features',

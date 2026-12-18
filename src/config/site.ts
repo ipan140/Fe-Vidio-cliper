@@ -18,7 +18,7 @@ export interface SignupConfig {
 }
 
 export const SITE = {
-  name: 'Despega',
+  name: 'Clipper Studio',
   nav: ['features', 'pricing', 'faq'] as const,
   hero: {
     visual: 'mockup' as 'mockup' | 'image',
