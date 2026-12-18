@@ -209,7 +209,7 @@ const VIEW_META: Record<View, { title: string; sub: string }> = {
   },
   settings: {
     title: 'Pengaturan',
-    sub: 'Profil, workspace, preset render, aturan gaya, dan status backend.',
+    sub: 'Kelola profil akun dan workspace Anda.',
   },
 };
 
@@ -488,10 +488,16 @@ function renderSourcesTable() {
           </td>
           <td>
             <div class="row-actions">
-              <button class="btn btn-sm" data-action="detail" data-id="${esc(source.id)}">Detail</button>
-              <button class="btn btn-sm" data-action="retry" data-id="${esc(source.id)}"
-                ${source.status === 'failed' || source.status === 'queued' ? '' : 'disabled'}>Ulangi</button>
-              <button class="btn btn-sm" data-variant="danger" data-action="delete" data-id="${esc(source.id)}">Hapus</button>
+              <button class="btn btn-sm" title="Detail" aria-label="Detail" data-action="detail" data-id="${esc(source.id)}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="btn btn-sm" title="Ulangi" aria-label="Ulangi" data-action="retry" data-id="${esc(source.id)}"
+                ${source.status === 'failed' || source.status === 'queued' ? '' : 'disabled'}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              </button>
+              <button class="btn btn-sm" title="Hapus" aria-label="Hapus" data-variant="danger" data-action="delete" data-id="${esc(source.id)}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+              </button>
             </div>
             <div style="font-size:10.5px;color:#94a3b8;text-align:right;margin-top:4px">${clips.length} klip</div>
           </td>
@@ -763,8 +769,12 @@ function renderWorkspaces() {
               ? '<span class="pill" data-tone="ready">Aktif</span>'
               : `<button class="btn btn-sm" data-action="switch-workspace" data-id="${esc(workspace.id)}">Pakai</button>`
           }
-          <button class="btn btn-sm" data-action="edit-workspace" data-id="${esc(workspace.id)}" data-name="${esc(workspace.name)}">Edit</button>
-          <button class="btn btn-sm" data-variant="danger" data-action="delete-workspace" data-id="${esc(workspace.id)}">Hapus</button>
+            <button class="btn btn-sm" title="Edit" aria-label="Edit" data-action="edit-workspace" data-id="${esc(workspace.id)}" data-name="${esc(workspace.name)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            </button>
+            <button class="btn btn-sm" title="Hapus" aria-label="Hapus" data-variant="danger" data-action="delete-workspace" data-id="${esc(workspace.id)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+            </button>
         </div>
       </div>`,
     )
@@ -784,8 +794,12 @@ function renderPresets() {
               ${preset.burn_sub ? 'subtitle dibakar' : 'subtitle terpisah'}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
-            <button class="btn btn-sm" data-action="edit-preset" data-id="${esc(preset.id)}" data-name="${esc(preset.name)}">Edit</button>
-            <button class="btn btn-sm" data-variant="danger" data-action="delete-preset" data-id="${esc(preset.id)}">Hapus</button>
+            <button class="btn btn-sm" title="Edit" aria-label="Edit" data-action="edit-preset" data-id="${esc(preset.id)}" data-name="${esc(preset.name)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            </button>
+            <button class="btn btn-sm" title="Hapus" aria-label="Hapus" data-variant="danger" data-action="delete-preset" data-id="${esc(preset.id)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+            </button>
           </div>
         </div>`,
         )
@@ -793,10 +807,18 @@ function renderPresets() {
     : '<div class="empty" style="padding:18px 6px;font-size:12px">Belum ada preset.</div>';
 }
 
+let stylePage = 1;
+const STYLE_PAGE_SIZE = 4;
+
 function renderStyleRules() {
   $('style-count').textContent = `${state.styleRules.length} aturan`;
-  $('style-list').innerHTML = state.styleRules.length
-    ? state.styleRules
+  const totalPages = Math.max(1, Math.ceil(state.styleRules.length / STYLE_PAGE_SIZE));
+  if (stylePage > totalPages) stylePage = totalPages;
+  const start = (stylePage - 1) * STYLE_PAGE_SIZE;
+  const pageItems = state.styleRules.slice(start, start + STYLE_PAGE_SIZE);
+
+  $('style-list').innerHTML = pageItems.length
+    ? pageItems
         .map(
           (rule) => `
         <div class="settings-item">
@@ -806,14 +828,30 @@ function renderStyleRules() {
           </div>
           <div style="display:flex;gap:6px;align-items:center">
             ${rule.is_active ? '<span class="pill" data-tone="ready">Aktif</span>' : ''}
-            <button class="btn btn-sm" data-action="edit-style" data-id="${esc(rule.id)}" data-name="${esc(rule.rule_name)}">Edit</button>
-            <button class="btn btn-sm" data-variant="danger" data-action="delete-style" data-id="${esc(rule.id)}">Hapus</button>
+            <button class="btn btn-sm" title="Edit" aria-label="Edit" data-action="edit-style" data-id="${esc(rule.id)}" data-name="${esc(rule.rule_name)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            </button>
+            <button class="btn btn-sm" title="Hapus" aria-label="Hapus" data-variant="danger" data-action="delete-style" data-id="${esc(rule.id)}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+            </button>
           </div>
         </div>`,
         )
-        .join('')
+        .join('') +
+      (totalPages > 1
+        ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px">
+            <button class="btn btn-sm" type="button" onclick="window.__stylePage(-1)" ${stylePage <= 1 ? 'disabled' : ''}>Prev</button>
+            <span>Hal ${stylePage} / ${totalPages}</span>
+            <button class="btn btn-sm" type="button" onclick="window.__stylePage(1)" ${stylePage >= totalPages ? 'disabled' : ''}>Next</button>
+          </div>`
+        : '')
     : '<div class="empty" style="padding:18px 6px;font-size:12px">Belum ada aturan gaya.</div>';
 }
+
+(window as unknown as { __stylePage?: (d: number) => void }).__stylePage = (d: number) => {
+  stylePage += d;
+  renderStyleRules();
+};
 
 function renderHealth() {
   $('health-service').textContent = state.health?.service ?? 'tidak terjangkau';

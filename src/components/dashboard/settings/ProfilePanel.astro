@@ -21,13 +21,23 @@ import Field from '../../ui/Field.astro';
         forId="profile-password"
         hint="Biarkan kosong jika kata sandi tidak diubah."
       >
-        <input id="profile-password" type="password" placeholder="••••••••" />
+        <div style="position:relative;display:flex;align-items:center">
+          <input id="profile-password" type="password" placeholder="••••••••" style="width:100%;padding-right:40px" />
+          <button
+            type="button"
+            aria-label="Tampilkan kata sandi"
+            onclick="const p=document.getElementById('profile-password');p.type=p.type==='password'?'text':'password'"
+            style="position:absolute;right:10px;background:none;border:none;cursor:pointer;color:var(--ink-soft);display:flex;align-items:center;padding:4px"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
       </Field>
       <button class="btn" data-variant="primary" type="submit">Simpan profil</button>
     </form>
 
     <div class="stack">
-      <Field label="Foto profil" hint="Disimpan backend dan disajikan dari <code>/avatars</code>.">
+      <Field label="Foto profil" hint="Format PNG atau JPG, maksimal 2 MB.">
         <div class="avatar-row">
           <div class="avatar avatar-lg" id="settings-avatar">–</div>
           <div class="stack" style="gap: 8px">

@@ -11,6 +11,7 @@ import BackendHealth from './settings/BackendHealth.astro';
 const tabs = [
   { id: 'profile', label: 'Profil' },
   { id: 'workspace', label: 'Workspace' },
+  { id: 'ai', label: 'AI Provider' },
 ];
 ---
 
@@ -26,6 +27,127 @@ const tabs = [
 
 <div id="settings-profile"><ProfilePanel /></div>
 <div id="settings-workspace" class="hidden"><WorkspacePanel /></div>
+<div id="settings-ai" class="hidden">
+  <div class="panel" style="padding:20px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+      <h3 style="margin:0">AI Provider</h3>
+      <span class="pill" id="ai-count">0 provider</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start">
+      <div id="ai-list" style="display:grid;gap:10px"></div>
+      <div style="display:grid;gap:12px">
+        <div>
+          <label style="display:block;margin-bottom:4px;font-weight:500">Provider (bisa custom)</label>
+          <input id="ai-provider" list="ai-provider-presets" placeholder="gemini / openai / ollama / deepseek" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--rule)" />
+          <datalist id="ai-provider-presets">
+            <option value="gemini" />
+            <option value="openai" />
+            <option value="ollama" />
+            <option value="none" />
+          </datalist>
+        </div>
+        <div>
+          <label style="display:block;margin-bottom:4px;font-weight:500">Model</label>
+          <input id="ai-model" placeholder="contoh: gemini-2.0-flash / gpt-4o-mini" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--rule)" />
+        </div>
+        <div>
+          <label style="display:block;margin-bottom:4px;font-weight:500">API Key</label>
+          <input id="ai-apikey" type="password" placeholder="Masukkan API Key" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--rule)" />
+        </div>
+        <div>
+          <label style="display:block;margin-bottom:4px;font-weight:500">Base URL (opsional, untuk pihak ketiga)</label>
+          <input id="ai-baseurl" placeholder="contoh: https://api.zephrouter.com/v1/chat/completions" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--rule)" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="window.addAIConfig&&window.addAIConfig()">Tambah AI Provider</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function(){
+    const getSess = () => {
+      for (let i = 0; i < localStorage.length; i++) {
+        try { const v = JSON.parse(localStorage.getItem(localStorage.key(i)) || '{}'); if (v && v.token) return v; } catch {}
+      }
+      return {};
+    };
+    const key = () => 'ai_providers_' + (getSess().workspaceId || 'default');
+    const getList = () => JSON.parse(localStorage.getItem(key()) || '[]');
+    const saveList = (l) => localStorage.setItem(key(), JSON.stringify(l));
+
+    window.renderAIList = () => {
+      const list = getList();
+      const el = document.getElementById('ai-list');
+      const cnt = document.getElementById('ai-count');
+      if (cnt) cnt.textContent = list.length + ' provider';
+      if (!el) return;
+      el.innerHTML = list.length ? list.map((item, idx) => `
+        <div class="settings-item" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid ${item.active ? 'var(--accent)' : 'var(--rule)'};border-radius:10px;background:${item.active ? 'var(--accent-wash)' : 'transparent'}">
+          <div>
+            <div class="settings-item-title">${item.provider} · ${item.model || 'default'}</div>
+            <div class="settings-item-sub mono">${item.api_key ? '••••••••' + item.api_key.slice(-4) : 'Tanpa API Key'}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${item.active ? '<span class="pill" data-tone="ready">Aktif</span>' : `<button class="btn btn-sm" onclick="window.activateAI(${idx})">Pakai</button>`}
+            <button class="btn btn-sm" data-variant="danger" title="Hapus" onclick="window.deleteAI(${idx})">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+          </div>
+        </div>`).join('') : '<div style="opacity:.6;padding:12px">Belum ada AI Provider tersimpan.</div>';
+    };
+
+    window.syncAI = async (item) => {
+      const s = getSess();
+      if (!s.workspaceId) return;
+      await fetch(`http://127.0.0.1:8080/api/v1/ai-config/${s.workspaceId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.token || '') },
+        body: JSON.stringify({ provider: item.provider, model: item.model, api_key: item.api_key, base_url: item.base_url || '' })
+      });
+    };
+
+    window.addAIConfig = async () => {
+      const provider = document.getElementById('ai-provider').value.trim();
+      const model = document.getElementById('ai-model').value.trim();
+      const api_key = document.getElementById('ai-apikey').value.trim();
+      const base_url = document.getElementById('ai-baseurl').value.trim();
+      if (!provider) return;
+      const list = getList().map((x) => ({ ...x, active: false }));
+      const next = { provider, model, api_key, base_url, active: true };
+      list.push(next);
+      saveList(list);
+      await window.syncAI(next);
+      document.getElementById('ai-provider').value = '';
+      document.getElementById('ai-model').value = '';
+      document.getElementById('ai-apikey').value = '';
+      document.getElementById('ai-baseurl').value = '';
+      window.renderAIList();
+    };
+
+    window.activateAI = async (idx) => {
+      const list = getList().map((x, i) => ({ ...x, active: i === idx }));
+      saveList(list);
+      await window.syncAI(list[idx]);
+      window.renderAIList();
+    };
+
+    window.deleteAI = (idx) => {
+      const list = getList();
+      list.splice(idx, 1);
+      saveList(list);
+      window.renderAIList();
+    };
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest && e.target.closest('[data-settings-tab]');
+      if (!btn) return;
+      const isAI = btn.getAttribute('data-settings-tab') === 'ai';
+      document.getElementById('settings-ai')?.classList.toggle('hidden', !isAI);
+      if (isAI) window.renderAIList();
+    });
+  })();
+</script>
 
 <div class="hidden" style="margin-top: 16px"><BackendHealth /></div>
 

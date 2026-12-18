@@ -35,6 +35,7 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script is:inline>
       // Same key the marketing site uses, so the preference carries over.
       const stored = localStorage.getItem('despega-theme');
@@ -132,6 +133,10 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
       .main table th:last-child,
       .main table td:last-child {
         border-right: none;
+        text-align: center;
+      }
+      .main table td:last-child > div {
+        justify-content: center !important;
       }
       .main table thead input,
       .main table thead select {
@@ -205,6 +210,11 @@ const { title, description = 'Dasbor Clipper Studio' } = Astro.props;
       <slot name="overlays" />
     </div>
     <script is:inline>
+      window.alert = (msg) => {
+        if (window.Swal) {
+          window.Swal.fire({ icon: 'success', title: 'Berhasil', text: String(msg), confirmButtonColor: '#c2410c' });
+        }
+      };
       document.addEventListener('click', (e) => {
         const btn = e.target && e.target.closest && e.target.closest('[data-action="toggle-nav"]');
         if (!btn) return;
