@@ -679,10 +679,18 @@ function renderDrawer(source: VideoSource, clips: RenderedClip[]) {
                   <div style="width:${source.status === 'queued' ? '20%' : '40%'};height:100%;background:var(--accent);transition:width .3s ease"></div>
                 </div>`
               : source.status === 'transcribed'
-                ? `<span style="font-size:12px;color:var(--ink-soft);font-weight:600">60% · Siap Render</span>
-                   <div style="width:100%;height:6px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:4px">
-                     <div style="width:60%;height:100%;background:var(--accent)"></div>
-                   </div>`
+                ? state.tracks.length === 0
+                  ? `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                      <strong>50% · Mencari Momen AI...</strong>
+                    </span>
+                    <div style="width:100%;height:6px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:4px">
+                      <div style="width:50%;height:100%;background:var(--accent);transition:width .3s ease"></div>
+                    </div>`
+                  : `<span style="font-size:12px;color:var(--ink-soft);font-weight:600">60% · Siap Render</span>
+                     <div style="width:100%;height:6px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:4px">
+                       <div style="width:60%;height:100%;background:var(--accent)"></div>
+                     </div>`
                 : ''
           }
         </dd>
@@ -775,7 +783,16 @@ function renderClips() {
         <div class="clip-meta">
           <span class="hook">${esc(clip.hook || draftHookOf(clip) || 'Klip tanpa hook')}</span>
           <span class="sub">${esc(clip.aspect_ratio || '9:16')} · ${fmtRelative(clip.created_at)}</span>
-          <div style="display:flex;align-items:center;gap:8px">${pill(clip.status)}
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${pill(clip.status)}
+            ${
+              clip.status === 'queued' || clip.status === 'rendering'
+                ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--accent)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                    <strong>${clip.status === 'queued' ? '75%' : '85%'}</strong>
+                  </span>`
+                : ''
+            }
             <button class="btn btn-sm" style="margin-left:auto" data-action="detail" data-id="${esc(clip.source_id)}">Sumber</button>
           </div>
           <div class="clip-actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
@@ -887,6 +904,11 @@ function renderPresets() {
               ${preset.burn_sub ? 'subtitle dibakar' : 'subtitle terpisah'}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
+            ${
+              state.presets[0]?.id === preset.id
+                ? '<span class="pill" data-tone="ready">Aktif</span>'
+                : ''
+            }
             <button class="btn btn-sm" title="Edit" aria-label="Edit" data-action="edit-preset" data-id="${esc(preset.id)}" data-name="${esc(preset.name)}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
             </button>
