@@ -703,13 +703,20 @@ function renderDrawer(source: VideoSource, clips: RenderedClip[]) {
       </dl>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
         <select id="drawer-aspect-ratio" style="padding:4px 8px;border-radius:8px;border:1px solid var(--rule);font-size:12px">
-          <option value="9:16" selected>9:16 (TikTok/Reels/Shorts)</option>
-          <option value="16:9">16:9 (YouTube)</option>
-          <option value="1:1">1:1 (IG Square)</option>
-          <option value="4:5">4:5 (IG Portrait)</option>
-          <option value="3:4">3:4 (CapCut Portrait)</option>
-          <option value="4:3">4:3 (Classic)</option>
-          <option value="21:9">21:9 (Cinematic)</option>
+          ${[
+            ['9:16', '9:16 (TikTok/Reels/Shorts)'],
+            ['16:9', '16:9 (YouTube)'],
+            ['1:1', '1:1 (IG Square)'],
+            ['4:5', '4:5 (IG Portrait)'],
+            ['3:4', '3:4 (CapCut Portrait)'],
+            ['4:3', '4:3 (Classic)'],
+            ['21:9', '21:9 (Cinematic)'],
+          ]
+            .map(([val, label]) => {
+              const activeRatio = getActivePreset()?.aspect_ratio || '9:16';
+              return `<option value="${val}" ${activeRatio === val ? 'selected' : ''}>${label}</option>`;
+            })
+            .join('')}
         </select>
         <button class="btn btn-sm" data-action="render-all" data-source="${esc(source.id)}">Render semua kandidat</button>
         <button class="btn btn-sm" data-action="rename" data-id="${esc(source.id)}">Ubah judul</button>
@@ -891,13 +898,19 @@ function renderWorkspaces() {
     .join('');
 }
 
+function getActivePreset(): Preset | undefined {
+  const savedActiveId = localStorage.getItem('clipper_active_preset_id');
+  return state.presets.find((p) => p.id === savedActiveId) || state.presets[0];
+}
+
 function renderPresets() {
   $('preset-count').textContent = `${state.presets.length} preset`;
+  const activePresetId = getActivePreset()?.id;
   $('preset-list').innerHTML = state.presets.length
     ? state.presets
         .map(
           (preset) => `
-        <div class="settings-item">
+        <div class="settings-item ${activePresetId === preset.id ? 'is-active' : ''}">
           <div style="min-width:0;flex:1">
             <div class="settings-item-title">${esc(preset.name)}</div>
             <div class="settings-item-sub">${esc(preset.aspect_ratio)} · ${preset.min_sec}–${preset.max_sec}s ·
@@ -905,9 +918,9 @@ function renderPresets() {
           </div>
           <div style="display:flex;gap:6px;align-items:center">
             ${
-              state.presets[0]?.id === preset.id
+              activePresetId === preset.id
                 ? '<span class="pill" data-tone="ready">Aktif</span>'
-                : ''
+                : `<button class="btn btn-sm" data-action="activate-preset" data-id="${esc(preset.id)}">Pakai</button>`
             }
             <button class="btn btn-sm" title="Edit" aria-label="Edit" data-action="edit-preset" data-id="${esc(preset.id)}" data-name="${esc(preset.name)}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
@@ -1169,7 +1182,7 @@ async function actionRender(sourceId: string, trackIds: string[]) {
     toast(`Render diantrekan, tapi belum bisa diproses: ${blockers.join(', ')}.`, 'error');
   }
   try {
-    const clips = await api.batchRender({ source_id: sourceId, track_ids: trackIds, aspect_ratio: '9:16' });
+    const clips = await api.batchRender({ source_id: sourceId, track_ids: trackIds, aspect_ratio: getActivePreset()?.aspect_ratio || '9:16' });
     toast(`${clips.length} klip masuk antrean render.`, 'success');
     await refresh(true);
     const source = state.sources.find((item) => item.id === sourceId);
@@ -1739,6 +1752,13 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'switch-workspace':
       if (target.dataset.id) await actionSwitchWorkspace(target.dataset.id);
+      return;
+    case 'activate-preset':
+      if (target.dataset.id) {
+        localStorage.setItem('clipper_active_preset_id', target.dataset.id);
+        renderPresets();
+        toast('Preset render aktif diganti.', 'success');
+      }
       return;
     case 'edit-workspace':
       if (target.dataset.id) {
