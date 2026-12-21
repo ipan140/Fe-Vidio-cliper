@@ -10,7 +10,7 @@ const FEATURE_ITEMS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'bolt',
     title: 'AI Moment Detection',
-    body: 'Connect Gemini, OpenAI, DeepSeek, Zephrouter, or Ollama to pick the best viral moments automatically.',
+    body: 'Connect Gemini, OpenAI, DeepSeek, Ollama, or any AI token provider to pick the best viral moments automatically.',
   },
   {
     icon: 'palette',
