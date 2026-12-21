@@ -12,6 +12,7 @@ const tabs = [
   { id: 'profile', label: 'Profil' },
   { id: 'workspace', label: 'Workspace' },
   { id: 'ai', label: 'AI Provider' },
+  { id: 'branding', label: 'Branding' },
 ];
 ---
 
@@ -64,6 +65,60 @@ const tabs = [
   </div>
 </div>
 
+<div id="settings-branding" class="hidden">
+  <section class="panel">
+    <div class="panel-head">
+      <div style="display:flex;align-items:center;gap:10px">
+        <h3>Branding &amp; Watermark</h3>
+        <span class="pill" data-tone="ready" id="branding-state-pill">Nonaktif</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;padding:20px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.65">Pratinjau pojok kiri atas</span>
+        <div style="position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#334155 100%);min-height:180px;padding:18px;display:flex;align-items:flex-start;gap:12px;border:1px solid var(--rule)">
+          <div id="branding-preview-logo" style="width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);font-size:10px;font-weight:700;flex-shrink:0;overflow:hidden">LOGO</div>
+          <div style="min-width:0;padding-top:4px">
+            <div id="branding-preview-text" style="color:#fff;font-size:13px;font-weight:700;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.7);word-break:break-word">TONTON SELENGKAPNYA DI CHANNEL SAYA</div>
+            <div style="color:rgba(255,255,255,.45);font-size:11px;margin-top:4px">Otomatis muncul di setiap klip yang dirender</div>
+          </div>
+        </div>
+        <span id="branding-logo-status" style="font-size:12px;opacity:.65">Belum ada logo diunggah.</span>
+        <div id="branding-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;cursor:pointer;background:var(--accent-wash)">
+          <div>
+            <div style="font-size:13px;font-weight:600">Aktifkan watermark saat render</div>
+            <div style="font-size:11.5px;opacity:.7">Tempelkan logo &amp; teks di video hasil render</div>
+          </div>
+          <input id="branding-enabled" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer" />
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600">Teks Watermark (opsional)</span>
+          <input id="branding-text" type="text" placeholder="contoh: TONTON SELENGKAPNYA DI YT CHANNEL SAYA" oninput="const el=document.getElementById('branding-preview-text');if(el)el.textContent=this.value.trim()||'TONTON SELENGKAPNYA DI CHANNEL SAYA'" style="width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:transparent;color:inherit;font-size:13px;outline:none" />
+        </label>
+
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600">Logo Channel (PNG / JPG / WEBP)</span>
+          <label for="branding-logo-file" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:1.5px dashed var(--rule);border-radius:10px;cursor:pointer;font-size:13px;opacity:.85;transition:border-color .15s">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span id="branding-file-label">Pilih file logo dari komputer</span>
+          </label>
+          <input id="branding-logo-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="const l=document.getElementById('branding-file-label');if(l)l.textContent=this.files&&this.files[0]?this.files[0].name:'Pilih file logo dari komputer';const p=document.getElementById('branding-preview-logo');if(p&&this.files&&this.files[0]){const r=new FileReader();r.onload=(ev)=>{p.innerHTML='<img src=\''+ev.target.result+'\' style=\'width:100%;height:100%;object-fit:cover\'/>';};r.readAsDataURL(this.files[0]);}" />
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <button type="button" class="btn btn-primary" style="flex:1;justify-content:center" onclick="window.saveBranding&&window.saveBranding()">Simpan Branding</button>
+          <button type="button" class="btn" style="justify-content:center" onclick="window.uploadBrandingLogo&&window.uploadBrandingLogo()">Upload Logo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
 <script is:inline>
   (function(){
     const getSess = () => {
@@ -76,48 +131,49 @@ const tabs = [
     const getList = () => JSON.parse(localStorage.getItem(key()) || '[]');
     const saveList = (l) => localStorage.setItem(key(), JSON.stringify(l));
 
-    window.renderAIList = () => {
-      const list = getList();
+    window.renderAIList = async () => {
+      const s = getSess();
       const el = document.getElementById('ai-list');
       const cnt = document.getElementById('ai-count');
+      if (!s.workspaceId || !el) return;
+      let list = [];
+      try {
+        const res = await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${s.workspaceId}`, {
+          headers: { Authorization: 'Bearer ' + (s.token || '') }
+        });
+        const json = await res.json();
+        list = Array.isArray(json.data) ? json.data : [];
+      } catch {
+        list = getList();
+      }
       if (cnt) cnt.textContent = list.length + ' provider';
-      if (!el) return;
-      el.innerHTML = list.length ? list.map((item, idx) => `
-        <div class="settings-item" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid ${item.active ? 'var(--accent)' : 'var(--rule)'};border-radius:10px;background:${item.active ? 'var(--accent-wash)' : 'transparent'}">
+      el.innerHTML = list.length ? list.map((item) => `
+        <div class="settings-item" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid ${item.is_active ? 'var(--accent)' : 'var(--rule)'};border-radius:10px;background:${item.is_active ? 'var(--accent-wash)' : 'transparent'}">
           <div>
             <div class="settings-item-title">${item.provider} · ${item.model || 'default'}</div>
-            <div class="settings-item-sub mono">${item.api_key ? '••••••••' + item.api_key.slice(-4) : 'Tanpa API Key'}</div>
+            <div class="settings-item-sub mono">${item.api_key || 'Tanpa API Key'}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
-            ${item.active ? '<span class="pill" data-tone="ready">Aktif</span>' : `<button class="btn btn-sm" onclick="window.activateAI(${idx})">Pakai</button>`}
-            <button class="btn btn-sm" data-variant="danger" title="Hapus" onclick="window.deleteAI(${idx})">
+            ${item.is_active ? '<span class="pill" data-tone="ready">Aktif</span>' : `<button class="btn btn-sm" onclick="window.activateAI('${item.id}')">Pakai</button>`}
+            <button class="btn btn-sm" data-variant="danger" title="Hapus" onclick="window.deleteAI('${item.id}')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             </button>
           </div>
         </div>`).join('') : '<div style="opacity:.6;padding:12px">Belum ada AI Provider tersimpan.</div>';
     };
 
-    window.syncAI = async (item) => {
-      const s = getSess();
-      if (!s.workspaceId) return;
-      await fetch(`http://127.0.0.1:8080/api/v1/ai-config/${s.workspaceId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.token || '') },
-        body: JSON.stringify({ provider: item.provider, model: item.model, api_key: item.api_key, base_url: item.base_url || '' })
-      });
-    };
-
     window.addAIConfig = async () => {
+      const s = getSess();
       const provider = document.getElementById('ai-provider').value.trim();
       const model = document.getElementById('ai-model').value.trim();
       const api_key = document.getElementById('ai-apikey').value.trim();
       const base_url = document.getElementById('ai-baseurl').value.trim();
-      if (!provider) return;
-      const list = getList().map((x) => ({ ...x, active: false }));
-      const next = { provider, model, api_key, base_url, active: true };
-      list.push(next);
-      saveList(list);
-      await window.syncAI(next);
+      if (!provider || !s.workspaceId) return;
+      await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${s.workspaceId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.token || '') },
+        body: JSON.stringify({ provider, model, api_key, base_url })
+      });
       document.getElementById('ai-provider').value = '';
       document.getElementById('ai-model').value = '';
       document.getElementById('ai-apikey').value = '';
@@ -125,26 +181,162 @@ const tabs = [
       window.renderAIList();
     };
 
-    window.activateAI = async (idx) => {
-      const list = getList().map((x, i) => ({ ...x, active: i === idx }));
-      saveList(list);
-      await window.syncAI(list[idx]);
+    window.activateAI = async (id) => {
+      const s = getSess();
+      await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${id}/activate`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + (s.token || '') }
+      });
       window.renderAIList();
     };
 
-    window.deleteAI = (idx) => {
-      const list = getList();
-      list.splice(idx, 1);
-      saveList(list);
+    window.deleteAI = async (id) => {
+      const s = getSess();
+      await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + (s.token || '') }
+      });
       window.renderAIList();
+    };
+
+    window.loadBranding = async () => {
+      const s = getSess();
+      if (!s.workspaceId) return;
+      try {
+        const res = await fetch(`http://127.0.0.1:8080/api/v1/branding/${s.workspaceId}`, {
+          headers: { Authorization: 'Bearer ' + (s.token || '') }
+        });
+        const json = await res.json();
+        const b = json.data || {};
+        const en = document.getElementById('branding-enabled');
+        const tx = document.getElementById('branding-text');
+        const st = document.getElementById('branding-logo-status');
+        const pill = document.getElementById('branding-state-pill');
+        const ptx = document.getElementById('branding-preview-text');
+        if (en) en.checked = !!b.enabled;
+        if (tx) tx.value = b.watermark_text || '';
+        if (ptx) ptx.textContent = b.watermark_text || 'TONTON SELENGKAPNYA DI CHANNEL SAYA';
+        if (pill) {
+          pill.textContent = b.enabled ? 'Aktif' : 'Nonaktif';
+          pill.setAttribute('data-tone', b.enabled ? 'ready' : 'idle');
+        }
+        if (st) st.textContent = b.logo_path ? 'Logo aktif tersimpan di server.' : 'Belum ada logo.';
+        const plogo = document.getElementById('branding-preview-logo');
+        if (plogo && b.logo_path) {
+          try {
+            const imgRes = await fetch(`http://127.0.0.1:8080/api/v1/branding/${s.workspaceId}/logo?t=${Date.now()}`, {
+              headers: { Authorization: 'Bearer ' + (s.token || '') }
+            });
+            if (imgRes.ok) {
+              const blob = await imgRes.blob();
+              const url = URL.createObjectURL(blob);
+              plogo.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover" />`;
+              plogo.style.borderStyle = 'solid';
+            }
+          } catch {}
+        } else if (plogo) {
+          plogo.textContent = 'LOGO';
+        }
+        const blist = document.getElementById('branding-list');
+        if (blist) {
+          const lr = await fetch(`http://127.0.0.1:8080/api/v1/brandings/${s.workspaceId}`, {
+            headers: { Authorization: 'Bearer ' + (s.token || '') }
+          });
+          const lj = await lr.json();
+          const items = Array.isArray(lj.data) ? lj.data : [];
+          blist.innerHTML = items.length ? items.map((item) => `
+            <div class="settings-item" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid ${item.enabled ? 'var(--accent)' : 'var(--rule)'};border-radius:10px;background:${item.enabled ? 'var(--accent-wash)' : 'transparent'}">
+              <div style="min-width:0">
+                <div class="settings-item-title" style="font-size:13px">${item.watermark_text || '(Tanpa teks)'}</div>
+                <div class="settings-item-sub" style="font-size:11px;opacity:.65">${item.logo_path ? 'Dengan logo' : 'Tanpa logo'}</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+                ${item.enabled ? '<span class="pill" data-tone="ready">Aktif</span>' : `<button class="btn btn-sm" onclick="window.activateBranding&&window.activateBranding('${item.id}')">Pakai</button>`}
+                <button class="btn btn-sm" data-variant="danger" title="Hapus" onclick="window.deleteBranding&&window.deleteBranding('${item.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>`).join('') : '';
+        }
+      } catch {}
+    };
+
+    window.activateBranding = async (id) => {
+      const s = getSess();
+      await fetch(`http://127.0.0.1:8080/api/v1/brandings/${id}/activate`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + (s.token || '') }
+      });
+      await window.loadBranding();
+    };
+
+    window.deleteBranding = async (id) => {
+      const s = getSess();
+      await fetch(`http://127.0.0.1:8080/api/v1/brandings/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + (s.token || '') }
+      });
+      await window.loadBranding();
+    };
+
+    window.saveBranding = async () => {
+      const s = getSess();
+      if (!s.workspaceId) return;
+      const enabled = !!document.getElementById('branding-enabled')?.checked;
+      const watermark_text = (document.getElementById('branding-text')?.value || '').trim();
+      const res = await fetch(`http://127.0.0.1:8080/api/v1/brandings/${s.workspaceId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.token || '') },
+        body: JSON.stringify({ enabled, watermark_text })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert('Gagal menyimpan branding: ' + (err.message || res.statusText));
+        return;
+      }
+      await window.loadBranding();
+      const input = document.getElementById('branding-logo-file');
+      if (input && input.files && input.files[0]) {
+        await window.uploadBrandingLogo();
+        return;
+      }
+      alert('Pengaturan branding disimpan.');
+    };
+
+    window.uploadBrandingLogo = async () => {
+      const s = getSess();
+      const input = document.getElementById('branding-logo-file');
+      if (!s.workspaceId || !input || !input.files || !input.files[0]) {
+        alert('Pilih file logo dulu.');
+        return;
+      }
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      const res = await fetch(`http://127.0.0.1:8080/api/v1/branding/${s.workspaceId}/logo`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + (s.token || '') },
+        body: fd
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert('Gagal mengunggah logo: ' + (err.message || res.statusText));
+        return;
+      }
+      input.value = '';
+      await window.loadBranding();
+      alert('Logo berhasil diunggah.');
     };
 
     document.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest && e.target.closest('[data-settings-tab]');
       if (!btn) return;
-      const isAI = btn.getAttribute('data-settings-tab') === 'ai';
+      const tab = btn.getAttribute('data-settings-tab');
+      const isAI = tab === 'ai';
+      const isBranding = tab === 'branding';
       document.getElementById('settings-ai')?.classList.toggle('hidden', !isAI);
+      document.getElementById('settings-branding')?.classList.toggle('hidden', !isBranding);
       if (isAI) window.renderAIList();
+      if (isBranding) window.loadBranding();
     });
   })();
 </script>

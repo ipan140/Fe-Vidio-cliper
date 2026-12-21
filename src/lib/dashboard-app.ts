@@ -790,30 +790,37 @@ function renderClips() {
         <div class="clip-meta">
           <span class="hook">${esc(clip.hook || draftHookOf(clip) || 'Klip tanpa hook')}</span>
           <span class="sub">${esc(clip.aspect_ratio || '9:16')} · ${fmtRelative(clip.created_at)}</span>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            ${pill(clip.status)}
-            ${
-              clip.status === 'queued' || clip.status === 'rendering'
-                ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--accent)">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-                    <strong>${clip.status === 'queued' ? '75%' : '85%'}</strong>
-                  </span>`
-                : ''
-            }
-            <button class="btn btn-sm" style="margin-left:auto" data-action="detail" data-id="${esc(clip.source_id)}">Sumber</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0">
+              ${pill(clip.status)}
+              ${
+                clip.status === 'queued' || clip.status === 'rendering'
+                  ? `<span style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--accent);white-space:nowrap">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                      <strong>${clip.status === 'queued' ? '75%' : '85%'}</strong>
+                    </span>`
+                  : ''
+              }
+            </div>
+            <button class="btn btn-sm" style="flex-shrink:0" data-action="detail" data-id="${esc(clip.source_id)}">Sumber</button>
           </div>
-          <div class="clip-actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-            <button class="btn btn-sm" title="Putar" style="background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);display:inline-flex;align-items:center;gap:4px" data-action="play" data-clip="${esc(clip.id)}" ${
+          <div class="clip-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+            <button class="btn btn-sm" title="Putar" style="grid-column:1 / -1;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)" data-action="play" data-clip="${esc(clip.id)}" ${
               clip.status === 'ready' ? '' : 'disabled'
             }><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>Putar</button>
-            <button class="btn btn-sm" title="Edit" aria-label="Edit" data-action="edit-clip" data-clip="${esc(clip.id)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-            <button class="btn btn-sm" title="Unduh SRT" data-action="srt" data-clip="${esc(clip.id)}" ${
-              clip.srt_path ? '' : 'disabled'
-            }>SRT</button>
-            <button class="btn btn-sm" title="Setujui" style="color:#15803d;border-color:#bbf7d0;background:#f0fdf4;display:inline-flex;align-items:center;gap:4px" data-action="approve" data-clip="${esc(clip.id)}" ${
+            <button class="btn btn-sm" title="Unduh Video" style="display:inline-flex;align-items:center;justify-content:center;gap:4px" data-action="download" data-clip="${esc(clip.id)}" ${
+              clip.status === 'ready' ? '' : 'disabled'
+            }><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Unduh</button>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm" title="Unduh SRT" style="flex:1;justify-content:center" data-action="srt" data-clip="${esc(clip.id)}" ${
+                clip.srt_path ? '' : 'disabled'
+              }>SRT</button>
+              <button class="btn btn-sm" title="Edit" aria-label="Edit" style="flex-shrink:0;padding-left:8px;padding-right:8px" data-action="edit-clip" data-clip="${esc(clip.id)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+            </div>
+            <button class="btn btn-sm" title="Setujui" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;color:#15803d;border-color:#bbf7d0;background:#f0fdf4" data-action="approve" data-clip="${esc(clip.id)}" ${
               clip.status === 'ready' ? '' : 'disabled'
             }><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Setujui</button>
-            <button class="btn btn-sm" title="Tolak" data-variant="danger" style="display:inline-flex;align-items:center;gap:4px" data-action="reject" data-clip="${esc(clip.id)}" ${
+            <button class="btn btn-sm" title="Tolak" data-variant="danger" style="display:inline-flex;align-items:center;justify-content:center;gap:4px" data-action="reject" data-clip="${esc(clip.id)}" ${
               clip.status === 'ready' ? '' : 'disabled'
             }><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Tolak</button>
           </div>
@@ -899,6 +906,8 @@ function renderWorkspaces() {
 }
 
 function getActivePreset(): Preset | undefined {
+  const dbActive = state.presets.find((p: any) => p.is_active);
+  if (dbActive) return dbActive;
   const savedActiveId = localStorage.getItem('clipper_active_preset_id');
   return state.presets.find((p) => p.id === savedActiveId) || state.presets[0];
 }
@@ -1755,9 +1764,20 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'activate-preset':
       if (target.dataset.id) {
-        localStorage.setItem('clipper_active_preset_id', target.dataset.id);
-        renderPresets();
-        toast('Preset render aktif diganti.', 'success');
+        const presetId = target.dataset.id;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/presets/${presetId}/activate`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${getSession()?.token}` },
+          });
+          if (!res.ok) throw new Error('Gagal mengaktifkan preset');
+          state.presets = state.presets.map((p: any) => ({ ...p, is_active: p.id === presetId }));
+          localStorage.setItem('clipper_active_preset_id', presetId);
+          renderPresets();
+          toast('Preset render aktif disimpan ke database.', 'success');
+        } catch (err: any) {
+          toast(err?.message || 'Gagal mengaktifkan preset', 'error');
+        }
       }
       return;
     case 'edit-workspace':
