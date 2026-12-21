@@ -8,6 +8,10 @@ import ProfilePanel from './settings/ProfilePanel.astro';
 import WorkspacePanel from './settings/WorkspacePanel.astro';
 import BackendHealth from './settings/BackendHealth.astro';
 
+const apiBase = (
+  (import.meta.env.PUBLIC_API_BASE_URL as string | undefined) ?? 'http://127.0.0.1:8080'
+).replace(/\/$/, '');
+
 const tabs = [
   { id: 'profile', label: 'Profil' },
   { id: 'workspace', label: 'Workspace' },
@@ -119,7 +123,7 @@ const tabs = [
   </section>
 </div>
 
-<script is:inline>
+<script is:inline define:vars={{ apiBase }}>
   (function(){
     const getSess = () => {
       for (let i = 0; i < localStorage.length; i++) {
@@ -138,7 +142,7 @@ const tabs = [
       if (!s.workspaceId || !el) return;
       let list = [];
       try {
-        const res = await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${s.workspaceId}`, {
+        const res = await fetch(`${apiBase}/api/v1/ai-configs/${s.workspaceId}`, {
           headers: { Authorization: 'Bearer ' + (s.token || '') }
         });
         const json = await res.json();
@@ -169,7 +173,7 @@ const tabs = [
       const api_key = document.getElementById('ai-apikey').value.trim();
       const base_url = document.getElementById('ai-baseurl').value.trim();
       if (!provider || !s.workspaceId) return;
-      await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${s.workspaceId}`, {
+      await fetch(`${apiBase}/api/v1/ai-configs/${s.workspaceId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.token || '') },
         body: JSON.stringify({ provider, model, api_key, base_url })
@@ -183,7 +187,7 @@ const tabs = [
 
     window.activateAI = async (id) => {
       const s = getSess();
-      await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${id}/activate`, {
+      await fetch(`${apiBase}/api/v1/ai-configs/${id}/activate`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + (s.token || '') }
       });
@@ -192,7 +196,7 @@ const tabs = [
 
     window.deleteAI = async (id) => {
       const s = getSess();
-      await fetch(`http://127.0.0.1:8080/api/v1/ai-configs/${id}`, {
+      await fetch(`${apiBase}/api/v1/ai-configs/${id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer ' + (s.token || '') }
       });
@@ -203,7 +207,7 @@ const tabs = [
       const s = getSess();
       if (!s.workspaceId) return;
       try {
-        const res = await fetch(`http://127.0.0.1:8080/api/v1/branding/${s.workspaceId}`, {
+        const res = await fetch(`${apiBase}/api/v1/branding/${s.workspaceId}`, {
           headers: { Authorization: 'Bearer ' + (s.token || '') }
         });
         const json = await res.json();
@@ -224,7 +228,7 @@ const tabs = [
         const plogo = document.getElementById('branding-preview-logo');
         if (plogo && b.logo_path) {
           try {
-            const imgRes = await fetch(`http://127.0.0.1:8080/api/v1/branding/${s.workspaceId}/logo?t=${Date.now()}`, {
+            const imgRes = await fetch(`${apiBase}/api/v1/branding/${s.workspaceId}/logo?t=${Date.now()}`, {
               headers: { Authorization: 'Bearer ' + (s.token || '') }
             });
             if (imgRes.ok) {
@@ -239,7 +243,7 @@ const tabs = [
         }
         const blist = document.getElementById('branding-list');
         if (blist) {
-          const lr = await fetch(`http://127.0.0.1:8080/api/v1/brandings/${s.workspaceId}`, {
+          const lr = await fetch(`${apiBase}/api/v1/brandings/${s.workspaceId}`, {
             headers: { Authorization: 'Bearer ' + (s.token || '') }
           });
           const lj = await lr.json();
@@ -263,7 +267,7 @@ const tabs = [
 
     window.activateBranding = async (id) => {
       const s = getSess();
-      await fetch(`http://127.0.0.1:8080/api/v1/brandings/${id}/activate`, {
+      await fetch(`${apiBase}/api/v1/brandings/${id}/activate`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + (s.token || '') }
       });
@@ -272,7 +276,7 @@ const tabs = [
 
     window.deleteBranding = async (id) => {
       const s = getSess();
-      await fetch(`http://127.0.0.1:8080/api/v1/brandings/${id}`, {
+      await fetch(`${apiBase}/api/v1/brandings/${id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer ' + (s.token || '') }
       });
@@ -284,7 +288,7 @@ const tabs = [
       if (!s.workspaceId) return;
       const enabled = !!document.getElementById('branding-enabled')?.checked;
       const watermark_text = (document.getElementById('branding-text')?.value || '').trim();
-      const res = await fetch(`http://127.0.0.1:8080/api/v1/brandings/${s.workspaceId}`, {
+      const res = await fetch(`${apiBase}/api/v1/brandings/${s.workspaceId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.token || '') },
         body: JSON.stringify({ enabled, watermark_text })
@@ -294,12 +298,25 @@ const tabs = [
         alert('Gagal menyimpan branding: ' + (err.message || res.statusText));
         return;
       }
-      await window.loadBranding();
+      const createdJson = await res.json().catch(() => ({}));
+      const createdId = createdJson?.data?.id;
       const input = document.getElementById('branding-logo-file');
-      if (input && input.files && input.files[0]) {
-        await window.uploadBrandingLogo();
-        return;
+      if (createdId && input && input.files && input.files[0]) {
+        const fd = new FormData();
+        fd.append('file', input.files[0]);
+        const upRes = await fetch(`${apiBase}/api/v1/brandings/${createdId}/logo`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + (s.token || '') },
+          body: fd
+        });
+        if (!upRes.ok) {
+          alert('Branding dibuat, tapi gagal mengunggah logo.');
+        }
+        input.value = '';
+        const lbl = document.getElementById('branding-file-label');
+        if (lbl) lbl.textContent = 'Pilih file logo dari komputer';
       }
+      await window.loadBranding();
       alert('Pengaturan branding disimpan.');
     };
 
@@ -312,7 +329,7 @@ const tabs = [
       }
       const fd = new FormData();
       fd.append('file', input.files[0]);
-      const res = await fetch(`http://127.0.0.1:8080/api/v1/branding/${s.workspaceId}/logo`, {
+      const res = await fetch(`${apiBase}/api/v1/branding/${s.workspaceId}/logo`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + (s.token || '') },
         body: fd

@@ -54,27 +54,21 @@ export const COPY_EN = {
     dashboard: 'Dashboard',
   },
   hero: {
-    eyebrow: 'For teams shipping to two markets',
-    title: 'Launch in English and Spanish on day one.',
+    eyebrow: 'AI Video Repurposing Studio',
+    title: 'Ubah video panjang menjadi klip pendek siap tayang.',
     subtitle:
-      'Stop maintaining two sites. Despega ships one codebase that serves both languages, with the routing, metadata, and copy structure already handled.',
-    ctaPrimary: 'Get early access',
-    ctaSecondary: 'See pricing',
-    // The mockup's own strings. They are demo content a buyer replaces, and
-    // the label is what assistive tech reads instead of the illustration —
-    // so it must describe the visual, not repeat the headline above it.
+      'Deteksi momen terbaik otomatis dengan AI, potong vertikal 9:16 lengkap dengan subtitle kuning tebal dan watermark logo channel Anda.',
+    ctaPrimary: 'Buka Dashboard',
+    ctaSecondary: 'Lihat Fitur',
     mockup: {
-      label: 'Product dashboard preview: monthly signups, up 24 percent',
-      domain: 'example.com',
-      metric: '+24%',
+      label: 'Pratinjau dashboard Clipper Studio: klip vertikal siap render',
+      domain: 'clipper.studio',
+      metric: '9:16',
     },
   },
   features: {
-    heading: 'Everything a launch needs',
-    subheading: 'The parts you would otherwise build twice.',
-    // Annotated so `icon` is the IconName union rather than widening to
-    // `string`. That is what makes a mistyped key a build error in both
-    // locales instead of a blank icon nobody notices until a buyer does.
+    heading: 'Semua yang dibutuhkan untuk clipping',
+    subheading: 'Dari link YouTube hingga klip pendek siap upload.',
     items: FEATURE_ITEMS,
   },
   logos: {

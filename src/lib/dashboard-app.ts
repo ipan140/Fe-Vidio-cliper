@@ -529,7 +529,12 @@ function renderSourcesTable() {
                       <strong>${source.status === 'queued' ? '20%' : '40%'}</strong>
                     </span>`
                   : source.status === 'transcribed'
-                    ? `<span style="font-size:11.5px;color:var(--ink-soft);font-weight:600">60%</span>`
+                    ? state.selectedSourceId === source.id && state.tracks.length === 0
+                      ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--accent)">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                          <strong>50%</strong>
+                        </span>`
+                      : `<span style="font-size:11.5px;color:var(--ink-soft);font-weight:600">60%</span>`
                     : ''
               }
             </div>
@@ -1710,12 +1715,9 @@ async function handleAction(target: HTMLElement) {
       return;
     case 'render-all':
       if (target.dataset.source) {
-        const ratioEl = document.getElementById('drawer-aspect-ratio') as HTMLSelectElement | null;
-        const aspectRatio = ratioEl?.value || '9:16';
         await actionRender(
           target.dataset.source,
           state.tracks.map((track) => track.id),
-          aspectRatio,
         );
       }
       return;
